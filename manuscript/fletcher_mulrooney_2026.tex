@@ -59,21 +59,33 @@ open-source GeoPandas pipeline with a parallel ArcGIS~Pro (\texttt{arcpy})
 workflow. Across 2{,}649 North Carolina tracts (population 10.5~million) served by
 349 identified stores (183 inside the state), 67.5\% of tracts had no
 beauty-supply store within 5~km (median distance to nearest store 9.3~km,
-IQR 3.9 to 20.4). Access was strongly
-spatially clustered (Moran's $I = 0.92$ for nearest-store distance and $0.83$ for
-5~km store count, both pseudo-$p = 0.001$). Contrary to a simple under-service
-hypothesis, access improved monotonically with tract percent-Black: tracts in the
-highest percent-Black quartile had a median nearest-store distance of 5.5~km
-versus 14.2~km in the lowest quartile, and 53.9\% versus 81.7\% lacked any store
-within 5~km. A negative-binomial model confirmed more stores in higher
-percent-Black tracts (incidence rate ratio 1.02 per percentage point,
-$p < 0.001$). We interpret this as spatial concentration of a targeted-market
-retail sector in Black and urban neighborhoods (greater \emph{opportunity} for
-purchase and use) rather than equitable service, with large rural access gaps.
-These are ecological access measures and are not equivalent to purchase, use,
-dermal dose, or health outcome. The maps identify where hair-adhesive exposure
-research and risk communication would reach the most product-proximate
-populations.
+IQR 3.9 to 20.4). Access was spatially autocorrelated (Moran's $I = 0.92$ for
+nearest-store distance), but placing the in-state stores at random in proportion
+to population gave nearly the same value (mean 0.88 over 200 draws), so this
+clustering mostly reflects where people live and the fact that neighboring tracts
+share a nearest store. Unadjusted, stores were closer to higher percent-Black
+tracts: the highest percent-Black quartile had a median nearest-store distance of
+5.5~km versus 14.2~km in the lowest quartile, and 53.9\% versus 81.7\% lacked any
+store within 5~km (negative-binomial incidence rate ratio [IRR] 1.02 per
+percentage point). After adjustment for population density this association
+disappeared (IRR 1.003, 95\% CI 0.996 to 1.009), and within counties it was
+slightly negative (IRR 0.993); counted per resident, higher percent-Black tracts
+had no more stores even before adjustment, and the CDC/ATSDR Social
+Vulnerability Index (SVI) was unrelated to access. Beauty retail overall,
+however, includes many stores that do not sell hair adhesives. The 42
+independent beauty-supply stores that do sat in tracts with a median of 37.6\%
+Black residents (statewide median 14.7\%), and they were concentrated in more
+socially vulnerable tracts after adjustment for density and within counties
+(1.31 times as many stores per resident per 10 SVI percentile points, 95\% CI
+1.19 to 1.44), for each SVI theme including the socioeconomic theme alone. Their
+association with percent-Black survived density adjustment (1.19 per 10 points)
+but not comparison within counties. The point of sale for hair adhesives is
+thus concentrated in socially vulnerable, disproportionately Black
+communities, a pattern hidden when all beauty retail is pooled. We read store proximity as exposure
+opportunity, so more nearby stores mean more opportunity for purchase and use,
+not better service. These are ecological measures built on an incomplete
+OpenStreetMap store census and are not equivalent to purchase, use, dermal dose,
+or health outcome.
 
 \vspace{6pt}
 \noindent\textbf{Keywords:} geospatial analysis; retail access; environmental
@@ -109,9 +121,12 @@ by neighborhood race and income \citep{anselin1995,moran1950}.
 This study maps beauty-supply retail access across North Carolina at the census
 tract level and asks three questions: (1) How far are North Carolina residents
 from a beauty-supply store, and how many such stores are near them? (2) Is that
-access spatially clustered? (3) Does access vary systematically with tract
-percent-Black and poverty? We treat retail access strictly as an
-exposure-\emph{opportunity} proxy, not as exposure itself, and we build the
+access spatially clustered beyond what population geography alone would
+produce? (3) Does access vary systematically with tract percent-Black and
+poverty, and does any such pattern persist once urban or rural setting is taken
+into account? We treat retail access strictly as an exposure-\emph{opportunity}
+proxy, not as exposure itself and not as a service whose absence is a deficit,
+and we build the
 analysis in a fully reproducible open-source pipeline with a parallel ArcGIS~Pro
 workflow.
 
@@ -138,10 +153,36 @@ names matching a beauty-supply pattern (e.g., ``Beauty Supply,'' ``Sally,''
 waxing service businesses. This yields a reproducible but incomplete census of
 stores (see Limitations).
 
+\emph{Store type.} The name filter admits many stores that do not sell hair
+adhesives. Each of the 183 in-state stores was therefore classified by name and
+reviewed by the first author as hair-adhesive retail (independent or regional
+beauty-supply and wig stores, the usual point of sale for lace, wig and lash
+adhesives; 42 stores), a national beauty chain (Sally Beauty, Ulta Beauty and
+CosmoProf, which carry some adhesives within a general beauty range; 63), or not
+adhesive retail (cosmetics, fragrance, skincare and other stores such as Bath \&
+Body Works and Sephora; 78, including two stores whose names were
+uninformative). Out-of-state stores, used only so that border tracts could reach
+their nearest store, were classified by the same name rules without review.
+Hair-adhesive retail is the primary store set for the store-type analysis, with
+national chains added as a sensitivity check.
+
+\emph{Field verification.} As part of the project's product-characterization
+study, seven hair-adhesive and bonding products (lace and wig adhesives, bonding
+and melting sprays, an eyelash adhesive, and styling glues) were purchased in a
+single transaction at one beauty-supply store in Durham on August 4, 2026, and
+recorded from the itemized receipt. That store was located in the extract by
+name and street address.
+
 \emph{Demographics.} Tract demographics are U.S. Census ACS 2022 five-year
 estimates: total population and Black population (table B02001), median
 household income (B19013), and population for whom poverty status is determined
-and those below poverty (B17001). Tract geometries are 2022 TIGER/Line.
+and those below poverty (B17001). Tract geometries are 2022 TIGER/Line. Social
+vulnerability is the CDC/ATSDR Social Vulnerability Index (SVI) 2022 for North
+Carolina census tracts \citep{atsdr2022svi}; the overall percentile rank
+(\texttt{RPL\_THEMES}, 0 to 1) combines 16 ACS measures across socioeconomic
+status, household characteristics, racial and ethnic minority status, and
+housing and transportation. Every analyzed tract matched an SVI record by FIPS
+code.
 
 \subsection{Access metrics}
 
@@ -152,19 +193,19 @@ stores-per-capita access score,
 \begin{equation}
 \text{access score} = \frac{\text{stores within 5 km}}{\text{tract population}}\times 1000 .
 \end{equation}
-A composite underserved index used for intervention targeting was defined by the
-pipeline as
-\begin{equation}
-\text{underserved index} = 0.40\,\widetilde{B} + 0.25\,\widetilde{P}
- + 0.20\,\widetilde{A} + 0.15\,L,
-\end{equation}
-where $\widetilde{B}$, $\widetilde{P}$ are min-max scaled percent-Black and
-poverty rate, $\widetilde{A}$ is a scaled low-access term combining inverse
-access score and distance, and $L$ flags median income below \$40{,}000. Because
-this index embeds percent-Black with a 0.40 weight by construction, we do
-\emph{not} use it as evidence of racial disparity; the disparity tests below use
-the raw access measures only, and the index is reported solely as a planning
-aid.
+
+\emph{Interpretation of access.} Throughout, a nearby store is read as greater
+opportunity to obtain and use hair adhesives: more stores nearby means more
+potential exposure, not better service. Under this framing a tract with no store
+within 5~km has lower exposure opportunity; it is not described as underserved.
+The project pipeline also computes a composite ``underserved index''
+($0.40\,\widetilde{B} + 0.25\,\widetilde{P} + 0.20\,\widetilde{A} + 0.15\,L$,
+with $\widetilde{B}$ and $\widetilde{P}$ min-max scaled percent-Black and poverty
+rate, $\widetilde{A}$ a scaled low-access term and $L$ a flag for median income
+below \$40{,}000) and DBSCAN hotspots of high-index tracts. Both treat low access
+as a deficit to be remedied, which is the opposite reading, and the index embeds
+percent-Black at a 0.40 weight by construction. Neither is used in this paper;
+all results rest on the raw access measures.
 
 \subsection{Spatial and statistical analysis}
 
@@ -178,12 +219,37 @@ negative-binomial generalized linear model (dispersion fixed at 1) regressed the
 \$10{,}000); it was re-estimated with maximum-likelihood dispersion and with
 county-clustered standard errors as sensitivity checks. Because Moran's~$I$ is
 tested by permutation, the smallest attainable pseudo-$p$ with 999 permutations
-is 0.001. Underserved hotspots were delineated with DBSCAN on the high-need
-tracts.
+is 0.001.
+
+\emph{Urban and rural setting.} Because stores and Black residents are both
+concentrated in denser tracts, the model was re-fitted with the natural log of
+population density (persons per km$^2$ of land area) and then with log density
+plus county fixed effects, which compares tracts only with others in the same
+county. All three specifications are reported with county-clustered 95\%
+confidence intervals, and the same three were fitted by ordinary least squares
+to log nearest-store distance. Residual spatial dependence was measured by
+Moran's~$I$ of the Pearson residuals. As a second outcome, closer to how retail
+density is usually expressed, the number of in-state stores located inside each
+tract was modeled with the natural log of tract population as an offset, so that
+coefficients are rate ratios for stores per resident, using the same three
+specifications. Finally, both outcomes were modeled on the SVI overall
+percentile rank (per 10 percentile points), alone, with log density, and with
+log density plus county fixed effects. SVI already contains poverty, income and
+minority status, so it was entered without the separate demographic terms.
+
+\emph{A null benchmark for clustering.} The permutation test asks whether access
+is clustered relative to a random shuffle of tract values, but distance-based
+access measures are clustered almost by construction: adjacent tracts usually
+share the same nearest store, so their distances differ by little. To judge how
+much clustering the store pattern itself adds, the 183 in-state stores were
+re-placed at random 200 times (seed 42), once uniformly over the state and once
+at random points inside tracts drawn in proportion to population, keeping the
+out-of-state stores fixed. Access measures and Moran's~$I$ were recomputed for
+each draw.
 
 \subsection{Software and reproducibility}
 
-The open-source pipeline uses GeoPandas, scikit-learn (BallTree, DBSCAN),
+The open-source pipeline uses GeoPandas, scikit-learn (BallTree),
 libpysal/esda (Moran's~$I$), and statsmodels; a parallel ArcGIS~Pro
 \texttt{arcpy} workflow in \texttt{scripts/} reproduces the proximity analysis in
 an Esri environment. (For clarity, ``ArcGIS'' denotes the Esri ArcGIS platform; it
@@ -197,13 +263,24 @@ number, table, and figure reported here (see Data and code availability).
 \subsection{Statewide access}
 
 Across 2{,}649 North Carolina tracts (total population 10.5~million) served by
-349 identified beauty-supply stores (183 inside the state; see Limitations), access was low and uneven: \textbf{67.5\%
-of tracts had no store within 5~km}, and the median distance to the nearest
-store was \textbf{9.3~km} (IQR 3.9 to 20.4~km). The statewide median tract was
-14.7\% Black. Figure~\ref{fig:choropleth} maps the distance surface with store
-locations: access concentrates in the Charlotte, Piedmont Triad, Triangle, and
-Fayetteville urban cores, with large far-from-store expanses across rural
-eastern and western counties.
+349 identified beauty-supply stores (183 inside the state; see Limitations),
+stores were sparse and unevenly spread: \textbf{67.5\% of tracts had no store
+within 5~km}, and the median distance to the nearest store was \textbf{9.3~km}
+(IQR 3.9 to 20.4~km). The statewide median tract was 14.7\% Black.
+Figure~\ref{fig:choropleth} maps the distance surface with store locations:
+stores concentrate in the Charlotte, Piedmont Triad, Triangle, and Fayetteville
+urban cores, with large far-from-store expanses across rural eastern and western
+counties. Because rural stores are the most likely to be missing from
+OpenStreetMap (see Limitations), the rural distances are best read as upper
+bounds.
+
+The store at which the project's seven sentinel adhesive products were bought
+is in the extract, at its recorded street address, in a Durham tract that is
+24.5\% Black. It is the nearest store for 29 tracts (112{,}600 residents) in
+Durham and Orange counties. This confirms, for one mapped store and the seven
+products bought there, that the beauty-supply category captured here does sell
+hair adhesives. It is a single store and not a
+validation of the extract as a whole.
 
 \begin{figure}[H]
 \centering
@@ -211,31 +288,43 @@ eastern and western counties.
 \caption{Distance from each census tract to the nearest beauty-supply store
 across North Carolina (ACS 2022 tracts; stores from OpenStreetMap). Darker tracts
 are farther from any store; maroon points are the 188 extracted stores inside the
-state or within about 8~km of it. Access clusters in urban cores while rural counties form
-contiguous access deserts.}
+state or within about 8~km of it. Stores cluster in urban cores, while much of
+the rural state has no store within several kilometers.}
 \label{fig:choropleth}
 \end{figure}
 
 \subsection{Spatial clustering}
 
-Access was strongly and significantly clustered in space. Moran's~$I$ was
-\textbf{0.92} for nearest-store distance and \textbf{0.83} for 5~km store count
-(both pseudo-$p = 0.001$, 999 permutations), versus $0.66$ for percent-Black.
-Retail access is thus even more spatially concentrated than the demographic
-pattern itself.
+Moran's~$I$ was 0.92 for nearest-store distance and 0.83 for 5~km store count
+(both pseudo-$p = 0.001$, 999 permutations; 0.66 for percent-Black). These
+values should not be read as evidence of strong store clustering in their own
+right. Adjacent tracts usually share the same nearest store, so distance-based
+access is autocorrelated whatever the store pattern. In the benchmark, stores
+placed uniformly at random gave mean Moran's~$I$ of
+0.80 for distance, and stores placed at random in proportion to
+population gave 0.88 (95\% range 0.84 to 0.93), close to the observed
+0.92. For 5~km store count the observed 0.83 sat just above the
+population-weighted range (mean 0.74, 95\% range 0.67 to 0.80).
+Population-weighted placement also left 66.3\% of tracts with no store
+within 5~km, against 67.5\% observed. Most of the apparent clustering, and the
+large share of tracts without a nearby store, therefore follows from the shared
+nearest-store structure and from where North Carolinians live; the store pattern
+adds only modest further concentration of store counts.
 
 \subsection{Access by neighborhood racial composition}
 
-Contrary to a simple under-service hypothesis, access \emph{improved} as tract
-percent-Black increased (Table~\ref{tab:quartile}). Tracts in the highest
-percent-Black quartile were less than half as far from a store as those in the
-lowest quartile and were far more likely to have a store within 5~km.
+Before any adjustment, stores were closer to tracts with a higher percent-Black
+(Table~\ref{tab:quartile}). Tracts in the highest percent-Black quartile were
+less than half as far from a store as those in the lowest quartile and were far
+more likely to have a store within 5~km. As shown below, this unadjusted
+gradient is largely an urban to rural one.
 
 \begin{table}[H]
 \centering
 \caption{Beauty-supply access by quartile of tract percent-Black, North Carolina
-(2{,}649 tracts). Higher percent-Black tracts have closer and more numerous
-stores.}
+(2{,}649 tracts), unadjusted. Higher percent-Black tracts have closer and more
+numerous stores, largely because they are also denser (see
+Table~\ref{tab:adjusted}).}
 \label{tab:quartile}
 \small
 \setlength{\tabcolsep}{5pt}
@@ -255,10 +344,11 @@ Q4 (highest \% Black) & 662 & 5.5  & 1.23 & 53.9 \\
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figures/fig2_quartile_gradient.png}
-\caption{Beauty-supply access by quartile of tract percent-Black. Both
-distance to the nearest store (left) and the share of tracts with no store
-within 5~km (right) decrease monotonically as percent-Black rises; the
-highest-percent-Black quartile (maroon) has the best access.}
+\caption{Beauty-supply access by quartile of tract percent-Black, unadjusted.
+Both distance to the nearest store (left) and the share of tracts with no store
+within 5~km (right) decrease as percent-Black rises, and the highest
+percent-Black quartile (maroon) has stores nearest. The gradient does not
+survive adjustment for population density (Table~\ref{tab:adjusted}).}
 \label{fig:quartile}
 \end{figure}
 
@@ -274,7 +364,138 @@ percent-Black, 1.02 for poverty, 1.24 for income) and when standard errors were
 clustered by county (all $p < 0.001$). Access also tracked population density:
 98.5\% of tracts in the lowest-density quartile had no store within 5~km (median
 distance 22.6~km), compared with 24.2\% (3.1~km) in the highest-density quartile.
-The percent-Black gradient therefore sits on top of a steep urban to rural gradient.
+Density and percent-Black are themselves correlated (Spearman $\rho = 0.28$;
+median density 108 persons per km$^2$ in the lowest percent-Black quartile and
+634 in the highest), so the two gradients overlap.
+
+Adjusting for density removed the racial association (Table~\ref{tab:adjusted}).
+With log density in the model, the IRR for percent-Black fell from 1.021 to
+1.003 (95\% CI 0.996 to 1.009), that is, from 1.23 to 1.03 per 10 percentage
+points, while each unit of log density multiplied the expected store count by
+3.34. Poverty and income also lost their associations. Comparing tracts only
+within the same county, the percent-Black IRR was 0.993 (0.987 to 0.998), a small
+association in the opposite direction. The distance outcome told the same story:
+unadjusted, each 10 points of percent-Black went with a 13.1\% shorter distance
+to the nearest store, but with density in the model the difference was 2.4\% and
+not distinguishable from zero, and within counties it was 1.5\% longer. Inside
+density quartiles the gradient was weaker and inconsistent. It persisted in the
+two middle density quartiles (in the third, 51.1\% of the highest percent-Black
+tracts had no store within 5~km against 65.9\% of the lowest), was flat in the
+least dense quartile, and reversed in the densest, where 28.8\% of the highest
+percent-Black tracts had no store within 5~km compared with 15.5\% of the
+lowest.
+
+Expressed per resident, using the stores located inside each tract (183 stores in
+127 tracts; 0.18 stores per 10{,}000 residents statewide), percent-Black showed
+no association even before adjustment (rate ratio 1.007 per percentage point,
+95\% CI 0.997 to 1.017). With log density it was 0.995 (0.984 to 1.005), and
+within counties 0.986 (0.973 to 1.000). Estimating the dispersion, which was
+large, left the density-adjusted ratio at 0.995. Per head of population, then,
+higher percent-Black tracts do not have more beauty-supply stores.
+
+Social vulnerability showed no association with either outcome. Per 10
+percentile points of SVI, the rate ratio for stores within 5~km was 0.96 (95\%
+CI 0.89 to 1.04) unadjusted, 0.97 (0.93 to 1.02) with log density, and 0.97
+(0.92 to 1.02) within counties; for stores per resident it was 1.04 (0.95 to
+1.14), 1.04 (0.96 to 1.14), and 1.03 (0.93 to 1.13). Unlike percent-Black, SVI
+was essentially uncorrelated with density (Spearman $\rho = -0.02$), because
+the most vulnerable tracts are found both in cities and in the rural east: the
+least and most vulnerable quartiles were both the densest (median 361 and 399
+persons per km$^2$) and had similar shares of tracts with no store within 5~km
+(65.5\% and 64.5\%).
+
+\begin{table}[H]
+\centering
+\caption{Negative-binomial models of the number of stores within 5~km
+($n = 2{,}624$ tracts; dispersion fixed at 1). Incidence rate ratios with
+county-clustered 95\% confidence intervals. Adding log population density
+removes the percent-Black association; county fixed effects compare tracts within
+the same county. Residual Moran's~$I$ shows the spatial dependence each model
+leaves, so the intervals should be read as approximate.}
+\label{tab:adjusted}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Term} & \textbf{Unadjusted} & \textbf{+ log density} & \textbf{+ log density + county} \\
+\midrule
+Percent Black (per point) & 1.021 (1.011 to 1.031) & 1.003 (0.996 to 1.009) & 0.993 (0.987 to 0.998) \\
+Poverty rate (per point) & 1.021 (1.009 to 1.034) & 1.002 (0.988 to 1.016) & 1.004 (0.987 to 1.021) \\
+Median income (per \$10{,}000) & 1.208 (1.117 to 1.307) & 1.052 (0.988 to 1.121) & 1.017 (0.960 to 1.078) \\
+Log population density &  & 3.337 (2.838 to 3.924) & 2.572 (2.087 to 3.170) \\
+Residual Moran's $I$ & 0.73 & 0.46 & 0.38 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Hair-adhesive retail}
+
+The all-store results above mix stores that sell hair adhesives with many that do
+not. The 42 hair-adhesive retail stores sat in tracts with a median of 37.6\%
+Black residents, against 20.0\% for national chains, 12.4\% for cosmetics and
+fragrance stores, and 14.7\% for the median tract statewide. Hair-adhesive
+retail was much sparser than beauty retail overall (87.0\% of tracts had none
+within 5~km; median distance 23.6~km), and the racial gradient was steep: the
+median distance to the nearest such store was 13.0~km in the highest
+percent-Black quartile and 49.7~km in the lowest, and 74.4\% against 96.8\% of
+tracts had none within 5~km.
+
+Unlike beauty retail overall, these associations largely survived adjustment for
+density (Table~\ref{tab:storetype}). Per 10 percentage points of percent-Black,
+the number of hair-adhesive stores within 5~km rose by a factor of 1.16 (95\% CI
+1.08 to 1.25) and stores per resident by 1.19 (1.09 to 1.29) with log density in
+the model, and the nearest such store was 15.1\% closer (9.2\% to 20.6\%).
+Within counties these percent-Black associations were smaller and not
+distinguishable from zero (1.03 and 1.08). Social vulnerability was the more
+robust predictor: per 10 percentile points of SVI, hair-adhesive stores per
+resident rose by a factor of 1.34 (1.20 to 1.49) with density and 1.31 (1.19 to
+1.44) within counties, and stores within 5~km by 1.11 in both models. The
+association held for each SVI theme separately within counties, including the
+socioeconomic theme (1.29, 1.20 to 1.38), which contains no race or ethnicity
+measure, and the racial and ethnic minority status theme (1.33, 1.17 to 1.50).
+With SVI and percent-Black in the same density-adjusted model, the SVI ratio was
+1.26 (1.08 to 1.48) and the percent-Black ratio 1.14 per 10 points (0.99 to
+1.31). The per-resident SVI model left no residual spatial autocorrelation
+(Moran's~$I = -0.006$), and dropping each county in turn kept the SVI ratio
+between 1.31 and 1.40.
+
+Adding the national chains to the store set diluted these associations. For the
+105 stores combined, the density-adjusted percent-Black ratios were 1.06 for
+stores within 5~km and 1.01 for stores per resident, while the SVI ratio for
+stores per resident remained 1.14 (1.07 to 1.22). The null results for beauty
+retail overall therefore reflect the inclusion of stores that do not sell hair
+adhesives.
+
+\begin{table}[H]
+\centering
+\caption{Store-type models: rate ratios per 10 percentage points of
+percent-Black or per 10 percentile points of SVI, with county-clustered 95\%
+confidence intervals. Percent-Black models also include poverty rate and
+median income; SVI models include no other demographic terms. ``Stores within
+5~km'' counts stores around each tract centroid; ``stores per resident'' counts
+in-state stores inside the tract with log population as an offset.}
+\label{tab:storetype}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Store set and exposure} & \textbf{Unadjusted} & \textbf{+ log density} & \textbf{+ log density + county} \\
+\midrule
+\multicolumn{4}{l}{\textit{Hair-adhesive retail (42 stores)}} \\
+\quad Percent Black, stores within 5 km & 1.35 (1.25 to 1.46) & 1.16 (1.08 to 1.25) & 1.03 (0.95 to 1.11) \\
+\quad Percent Black, stores per resident & 1.30 (1.19 to 1.41) & 1.19 (1.09 to 1.29) & 1.08 (0.95 to 1.22) \\
+\quad SVI, stores within 5 km & 1.12 (1.04 to 1.21) & 1.11 (1.07 to 1.16) & 1.11 (1.06 to 1.17) \\
+\quad SVI, stores per resident & 1.38 (1.21 to 1.58) & 1.34 (1.20 to 1.49) & 1.31 (1.19 to 1.44) \\
+\multicolumn{4}{l}{\textit{Adhesive retail + national chains (105 stores)}} \\
+\quad Percent Black, stores within 5 km & 1.26 (1.16 to 1.36) & 1.06 (1.00 to 1.13) & 1.00 (0.95 to 1.05) \\
+\quad Percent Black, stores per resident & 1.11 (1.02 to 1.22) & 1.01 (0.92 to 1.10) & 0.97 (0.87 to 1.10) \\
+\quad SVI, stores within 5 km & 1.04 (1.00 to 1.09) & 1.04 (1.01 to 1.08) & 1.03 (0.97 to 1.08) \\
+\quad SVI, stores per resident & 1.15 (1.07 to 1.24) & 1.14 (1.07 to 1.22) & 1.13 (1.06 to 1.19) \\
+\bottomrule
+\end{tabular}}
+\end{table}
 
 \subsection{Metropolitan case studies}
 
@@ -282,16 +503,16 @@ Five metropolitan areas were examined as county subsets of the statewide layer,
 so that the same store set and ACS vintage apply throughout
 (Table~\ref{tab:cities}, Figure~\ref{fig:metros}). Every metro had better access
 than the state as a whole: the share of tracts with no store within 5~km ranged
-from 22\% in Charlotte to 54\% in Fayetteville, against 67.5\% statewide. Access
-remained significantly spatially clustered within every metro (Moran's~$I$ for
-nearest-store distance 0.61 to 0.79, all pseudo-$p = 0.001$). Within-metro racial
+from 22\% in Charlotte to 54\% in Fayetteville, against 67.5\% statewide.
+Moran's~$I$ for nearest-store distance was 0.61 to 0.79 within metros (all
+pseudo-$p = 0.001$), subject to the same shared-nearest-store caveat as the
+statewide values. Within-metro racial
 gradients were modest and mixed. Majority-Black tracts were closer to the nearest
 store than other tracts in Greensboro (median 2.4 vs 3.4~km), Raleigh (3.4 vs
 3.8~km), and Fayetteville (4.4 vs 5.7~km), and slightly farther in Charlotte (3.5
-vs 3.1~km) and Durham (4.3 vs 3.5~km). This pattern suggests that the strong
-statewide gradient in Table~\ref{tab:quartile} reflects, at least in part, the
-contrast between urban and rural counties rather than consistent sorting within
-metros.
+vs 3.1~km) and Durham (4.3 vs 3.5~km). This agrees with the county fixed-effects
+model: the statewide gradient in Table~\ref{tab:quartile} reflects the contrast
+between urban and rural places rather than consistent sorting within metros.
 
 \begin{table}[H]
 \centering
@@ -329,25 +550,51 @@ better access than the state as a whole (dashed line, 67.5\%).}
 \section{Discussion}
 \label{sec:discussion}
 
-The clearest finding is that beauty-supply retail in North Carolina is highly
-spatially concentrated and is \emph{more} available in Black and urban
-neighborhoods, while two-thirds of the state's tracts, disproportionately
-rural, lack a store within 5~km. This is consistent with beauty-supply stores
-functioning as a targeted-market retail sector that locates where demand for
-products such as hair adhesives is greatest. Framed as exposure opportunity,
-the geography means the point-of-purchase for these prolonged-contact products
-is most dense precisely in the communities already identified in the
-biomonitoring literature as carrying elevated hair-product chemical burdens
-\citep{helm2018,jamestodd2021,zota2017}. Greater availability is not the same as
-greater risk, but it is where the opportunity for acquisition and repeated use
-is concentrated, and therefore where exposure research and risk communication
-would reach the most product-proximate populations.
+Two findings stand together. Beauty retail as a whole follows population
+density. Two-thirds of the state's tracts, disproportionately rural,
+have no store within 5~km, and a benchmark in which stores are scattered in
+proportion to population reproduces both that share and most of the measured
+spatial autocorrelation. Unadjusted, stores are closer to tracts with more Black
+residents, but this association does not survive adjustment for population
+density and turns slightly negative within counties. The statewide racial
+gradient is therefore best explained by the concentration of both Black
+residents and beauty-supply stores in denser, urban tracts, not by stores
+seeking out Black neighborhoods independently of urban setting. Nor does beauty retail as a whole track social
+vulnerability. The stores that actually sell hair adhesives behave differently.
+Independent beauty-supply stores, the usual point of sale for lace, wig and
+lash adhesives, are concentrated in more socially vulnerable tracts, and the
+association holds after adjustment for density, within counties, for each SVI
+theme separately, and with no residual spatial autocorrelation. They are also
+more common in higher percent-Black tracts beyond what density explains, though
+this association weakens to a modest, imprecise one when tracts are compared
+only within their own county, which suggests that part of it reflects which
+counties have such stores. Pooling them with Bath \& Body Works, Sephora and the
+national chains hid this pattern. The relevant exposure-opportunity geography
+for hair adhesives is therefore not the geography of beauty retail in general,
+and analyses of cosmetic retail access should define the store category by what
+is sold.
 
-This reframing matters because the naive environmental-justice expectation that
-Black neighborhoods are \emph{under}-served does not hold for this retail class;
-the data contradict it. Reporting the observed direction is itself part of the
-contribution: access disparities here follow an urban to rural contrast layered
-on a targeted-market concentration, not a simple race-based deficit.
+We read store proximity as exposure opportunity throughout: a nearby store is
+where hair adhesives can be bought and repurchased, so more stores nearby means
+more opportunity for acquisition and repeated use, not better service. Under
+that reading, the populations with the most product-proximate hair-adhesive
+retail are residents of socially vulnerable and disproportionately Black
+neighborhoods, the same communities documented in the biomonitoring literature
+as carrying elevated hair-product chemical burdens
+\citep{helm2018,jamestodd2021,zota2017}. Exposure opportunity for these products
+therefore adds to existing structural disadvantage rather than being spread
+evenly; whether it translates into differences in use and dose is a question
+for individual-level study. A rural tract with no nearby
+store has lower opportunity of this kind and is not described here as
+underserved; a service-equity analysis would ask a different question and
+would need different measures.
+
+Reporting the direction and the source of each gradient is part of the
+contribution. The naive environmental-justice expectation that Black
+neighborhoods are under-served does not hold for beauty retail, and beauty retail
+as a whole does not concentrate in Black neighborhoods beyond what urban setting
+explains. The subset of that retail which sells hair adhesives does concentrate
+in socially vulnerable, disproportionately Black communities.
 
 \subsection{Limitations}
 
@@ -355,15 +602,29 @@ on a targeted-market concentration, not a simple race-based deficit.
 \item \textbf{Store data are incomplete and include out-of-state stores.}
 Locations come from OpenStreetMap, a volunteer dataset that undercounts stores,
 especially in rural areas and for independent retailers, and store counts varied
-across extraction runs. The statewide extract appears to have been retrieved with
-a bounding-box query: 161 of its 349 points lie more than about 8~km outside North
-Carolina, and 156 of those fall inside the state's bounding box (for example
-stores in Greenville and Spartanburg, South Carolina), leaving 183 stores inside
-the state. Distances were computed against all 349 points, which lets tracts near
-the state line use the nearest store across it, but the figure of 349 overstates
-the number of North Carolina stores. Only stores inside or within about 8~km of
-the state are drawn in Figure~\ref{fig:choropleth}. The absolute access figures
-are therefore approximate.
+across extraction runs. Only 183 stores lie inside North Carolina, which is
+likely well below the true number. Because undercounting is probably worst in
+rural areas, it would overstate rural distances and the share of tracts with no
+nearby store, and could steepen the urban to rural contrast on which the
+unadjusted racial gradient rests. The statewide extract also appears to have been
+retrieved with a bounding-box query: 161 of its 349 points lie more than about
+8~km outside North Carolina, and 156 of those fall inside the state's bounding
+box (for example stores in Greenville and Spartanburg, South Carolina).
+Distances were computed against all 349 points, which lets tracts near the state
+line use the nearest store across it, but the figure of 349 overstates the
+number of North Carolina stores. Only stores inside or within about 8~km of the
+state are drawn in Figure~\ref{fig:choropleth}. The absolute access figures are
+therefore approximate. Counts have not yet been checked against a commercial
+business registry (Data Axle/ReferenceUSA or Esri Business Analyst); a
+spot-check in a sample of urban and rural counties is planned before
+submission.
+\item \textbf{Store type is classified by name.} The store-type analysis rests
+on 42 hair-adhesive retail stores classified from their names and reviewed by
+the first author, not by visits; some independent stores may be misclassed, and
+national chains may stock more adhesives than assumed. With 42 stores and 11 of
+them in Guilford County, its estimates are less precise than the all-store
+results, although dropping any single county left the SVI association between
+1.31 and 1.40. Shelf audits of a sample of stores are the planned check.
 \item \textbf{Ecological design.} Tract-level access does not describe
 individuals and is not purchase, use, dermal dose, or disease. No causal or
 individual inference is warranted.
@@ -372,37 +633,49 @@ nearest store, computed on planar coordinates in a single projected frame,
 ignores road networks, travel mode, online purchasing, and within-tract
 heterogeneity, and introduces mild geometric distortion over the full state
 extent.
-\item \textbf{Composite index is race-weighted by construction.} The underserved
-index embeds percent-Black at a 0.40 weight and is used only for intervention
-targeting, never as evidence of disparity; all disparity results rest on raw
-access measures.
+\item \textbf{Residual spatial dependence.} Even with density and county in the
+model, residual Moran's~$I$ was 0.38, so model-based and county-clustered
+intervals are approximate. The density-adjusted percent-Black estimate is close
+to null with or without this correction; a spatial regression would give firmer
+intervals.
+\item \textbf{Urban and rural setting measured by density alone.} Population
+density is a continuous proxy for urbanicity; rural-urban commuting area (RUCA)
+codes would capture commuting ties and could be added as a check.
 \item \textbf{Cross-sectional.} A single ACS vintage and a single store snapshot
 cannot speak to change over time.
-\item \textbf{No product verification.} Store categories were not field-verified
-to stock hair adhesives specifically.
+\item \textbf{Limited product verification.} Only one mapped store has been
+confirmed, by purchase, to stock the project's sentinel hair adhesives. Other
+stores were not field-verified to stock hair adhesives specifically, and
+product range may differ between independent beauty-supply stores and chains
+such as Ulta or Sally.
 \end{enumerate}
 
 \subsection{Implications and future work}
 
-The maps provide a site-selection tool: the highest-access, higher-percent-Black
-urban clusters are where recruitment for product sampling, biomonitoring, or
-salon-worker studies would be most efficient, and where plain-language risk
-communication would reach the most users. Priority extensions are (1) replacing
-OpenStreetMap counts with a validated store registry; (2) network- rather than
-straight-line distance; and (3) linking this access layer to the product-level
-chemical and dermal-exposure analysis developed elsewhere in this project, so
-that \emph{where} products are obtained can be joined to \emph{what} is in them.
+The maps provide a site-selection tool: independent beauty-supply stores in
+socially vulnerable tracts are where product sampling, recruitment for
+biomonitoring or salon-worker studies, and plain-language risk communication
+would reach the most hair-adhesive users. Priority
+extensions are (1) validating and, where needed, replacing OpenStreetMap counts
+with a commercial business registry, beginning with a county spot-check;
+(2) network- rather than straight-line distance and a spatial regression model;
+and (3) linking this access layer to the product-level chemical and
+dermal-exposure analysis developed elsewhere in this project, so that
+\emph{where} products are obtained can be joined to \emph{what} is in them.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-Beauty-supply retail access in North Carolina is strongly spatially clustered and
-concentrated in Black and urban neighborhoods, with large rural access gaps.
-Interpreted as an exposure-opportunity proxy for hair-adhesive products, the
-geography locates the communities most product-proximate to a class of
-prolonged-contact cosmetics. This offers an evidence-based foundation for targeting
-exposure research and risk communication, reported in the direction the data show
-rather than the one assumed.
+Beauty retail access in North Carolina follows population density, with large
+rural areas far from any store, and once urban setting is accounted for it is
+unrelated to percent-Black or social vulnerability. The stores that sell hair
+adhesives are different: independent beauty-supply stores are concentrated in
+socially vulnerable, disproportionately Black communities, beyond what density
+and county explain. Interpreted as an exposure-opportunity proxy, this places
+the point of sale for a class of prolonged-contact cosmetics in the communities
+already carrying elevated hair-product chemical burdens, and it shows that
+store category must be defined by what is sold before such patterns can be
+seen.
 
 \section*{Data and code availability}
 All code, input tables, and tract-level outputs are available in the project
@@ -414,13 +687,19 @@ computed results.
 \section*{Acknowledgments}
 Store data \copyright{}
 OpenStreetMap contributors (ODbL); demographic data from the U.S. Census Bureau
-American Community Survey.
+American Community Survey; social vulnerability data from CDC/ATSDR.
 
 \bibliographystyle{plainnat}
 \begin{thebibliography}{99}
 
 \bibitem[Anselin(1995)]{anselin1995} Anselin, L. (1995). Local indicators of
 spatial association: LISA. \textit{Geographical Analysis}, 27(2), 93-115.
+
+\bibitem[CDC/ATSDR(2022)]{atsdr2022svi} Centers for Disease Control and
+Prevention and Agency for Toxic Substances and Disease Registry. \textit{CDC/ATSDR
+Social Vulnerability Index 2022 Database, North Carolina} [Data set].
+\url{https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html}.
+Accessed December 20, 2026.
 
 \bibitem[Boatman et~al.(2026)]{boatman2026} Boatman, A.~K., Ferland, T.~M., \&
 Whitehead, H.~D. (2026). \textit{Curated chemicals reported in consumer products

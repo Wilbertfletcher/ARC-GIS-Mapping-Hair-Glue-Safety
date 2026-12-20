@@ -46,6 +46,25 @@ outputs/streamlit_queries/nc_usa/beauty_supply_stores.geojson     349 OpenStreet
 
 Use `--input-dir` to point at a different run of the pipeline.
 
+A third input, used only by the social-vulnerability models in `revision.py`:
+
+```
+data/raw/SVI_2022_NorthCarolina.csv    CDC/ATSDR Social Vulnerability Index 2022, North Carolina census tracts
+```
+
+It was downloaded from the CDC/ATSDR SVI Data & Documentation Download page
+(year 2022, North Carolina, census tracts, CSV) on December 20, 2026. If it is absent,
+`reproduce.py` skips the SVI models (`--svi` points at another copy).
+
+## Revision analyses (December 2026)
+
+`revision.py` adds the analyses made in response to the mentor's review: models
+adjusted for log population density and county, stores per resident with a population
+offset, CDC/ATSDR SVI models, a random-placement benchmark for Moran's I, and the
+field verification of the store where the Dangerous Beauty sentinel products were
+bought. Its numbers are in `results.json` under `revision` and are checked by
+`verify_against_paper.py`.
+
 These two files are the output of the project's pipeline
 (`scripts/beauty_supply_access_pipeline.py`; the folder name indicates they were
 written by the Streamlit app's North Carolina query). **They are a snapshot.** Re-running the pipeline queries live

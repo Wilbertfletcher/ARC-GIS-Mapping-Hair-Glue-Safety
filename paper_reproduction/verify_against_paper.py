@@ -154,8 +154,158 @@ def main(argv=None):
         check(f"text says majority-Black tracts FARTHER in {name}", True,
               metro[name]["nearest_km_majority_black"] > metro[name]["nearest_km_other"])
 
+    # ---- revision analyses (urban/rural adjustment, Moran null benchmark)
+    rv = R["revision"]
+    nbm = rv["adjusted_models"]["store_count_nb"]
+    pb = {k: nbm[k]["terms"]["pct_black"] for k in nbm}
+    check("adjusted NB: IRR % Black, density", 1.003, pb["density"]["ratio"], 3, ["1.003 (95\\% CI 0.996 to 1.009)"])
+    check("adjusted NB: CI low, density", 0.996, pb["density"]["ratio_lo_clustered"], 3)
+    check("adjusted NB: CI high, density", 1.009, pb["density"]["ratio_hi_clustered"], 3)
+    check("adjusted NB: IRR % Black, county FE", 0.993, pb["density_county_fe"]["ratio"], 3, ["0.993 (0.987 to 0.998)"])
+    check("adjusted NB: CI excludes 1 with county FE", True, pb["density_county_fe"]["ratio_hi_clustered"] < 1)
+    check("unadjusted IRR % Black, 3 dp", 1.021, pb["base"]["ratio"], 3, ["from 1.021 to 1.003"])
+    check("IRR per 10 points, base", 1.23, pb["base"]["ratio_per_10pp"], 2, ["from 1.23 to 1.03"])
+    check("IRR per 10 points, density", 1.03, pb["density"]["ratio_per_10pp"], 2)
+    check("IRR per unit log density", 3.34, nbm["density"]["terms"]["log_density"]["ratio"], 2, ["3.34"])
+    for k in ("poverty_rate", "inc10k"):
+        t = nbm["density"]["terms"][k]
+        check(f"density model: {k} CI spans 1 (text: lost association)", True, t["ratio_lo_clustered"] < 1 < t["ratio_hi_clustered"])
+    check("density model: % Black CI spans 1", True, pb["density"]["ratio_lo_clustered"] < 1 < pb["density"]["ratio_hi_clustered"])
+    check("residual Moran I, county FE model", 0.38, nbm["density_county_fe"]["residual_moran_I"], 2, ["residual Moran's~$I$ was 0.38"])
+    dist = rv["adjusted_models"]["log_nearest_km_ols"]
+    check("distance, % per 10 points, base", -13.1, dist["base"]["pct_change_per_10pp_black"], 1, ["13.1\\% shorter"])
+    check("distance, % per 10 points, density", -2.4, dist["density"]["pct_change_per_10pp_black"], 1, ["was 2.4\\%"])
+    check("distance, density model not significant", True, dist["density"]["terms"]["pct_black"]["p_county_clustered"] > 0.05)
+    check("distance, % per 10 points, county FE", 1.5, dist["density_county_fe"]["pct_change_per_10pp_black"], 1, ["1.5\\% longer"])
+    check("Spearman % Black vs log density", 0.28, rv["adjusted_models"]["spearman_pct_black_vs_log_density"], 2, ["\\rho = 0.28"])
+    md = rv["median_density_by_black_quartile"]
+    check("median density, lowest % Black quartile", 108, md["Q1"], 0, ["median density 108 persons"])
+    check("median density, highest % Black quartile", 634, md["Q4"], 0, ["634 in the highest"])
+    wd = {(r["density_quartile"], r["black_quartile"]): r["pct_no_store_5km"] for r in rv["race_within_density"]}
+    check("within density D3: Q4 % none", 51.1, wd[("D3", "Q4")], 1, ["51.1\\%"])
+    check("within density D3: Q1 % none", 65.9, wd[("D3", "Q1")], 1, ["65.9\\%"])
+    check("within density D4: Q4 % none", 28.8, wd[("D4 highest", "Q4")], 1, ["28.8\\%"])
+    check("within density D4: Q1 % none", 15.5, wd[("D4 highest", "Q1")], 1, ["15.5\\%"])
+    nul = rv["moran_null"]["null"]
+    check("null draws", 200, rv["moran_null"]["draws"], tex_strings=["200 times"])
+    check("null uniform, mean I distance", 0.80, nul["uniform"]["I_distance"]["mean"], 2, ["0.80 for distance"])
+    pw_ = nul["population_weighted"]
+    check("null pop-weighted, mean I distance", 0.88, pw_["I_distance"]["mean"], 2, ["mean 0.88"])
+    check("null pop-weighted, I distance 95% low", 0.84, pw_["I_distance"]["lo95"], 2, ["0.84 to 0.93"])
+    check("null pop-weighted, I distance 95% high", 0.93, pw_["I_distance"]["hi95"], 2)
+    check("null pop-weighted, mean I count", 0.74, pw_["I_count"]["mean"], 2, ["mean 0.74"])
+    check("null pop-weighted, I count 95% low", 0.67, pw_["I_count"]["lo95"], 2, ["0.67 to 0.80"])
+    check("null pop-weighted, I count 95% high", 0.80, pw_["I_count"]["hi95"], 2)
+    check("observed I count above null range", True, R["moran"]["store_count_5km"]["I"] > pw_["I_count"]["hi95"])
+    check("null pop-weighted, % no store", 66.3, pw_["pct_no_store_5km"]["mean"], 1, ["66.3\\%"])
+
+    # ---- stores per resident (offset models) and field verification
+    pc = rv["per_capita_models"]
+    check("stores inside tracts", 183, pc["stores_matched"], tex_strings=["183 stores in\n127 tracts"])
+    check("tracts with a store", 127, pc["tracts_with_store"])
+    check("stores per 10,000 residents", 0.18, pc["stores_per_10k_residents"], 2, ["0.18 stores per 10{,}000"])
+    pm = {k: v["terms"]["pct_black"] for k, v in pc["models"].items()}
+    check("per-resident RR, base", 1.007, pm["base"]["ratio"], 3, ["1.007 per percentage point"])
+    check("per-resident RR CI, base", "0.997 to 1.017",
+          f"{pm['base']['ratio_lo_clustered']:.3f} to {pm['base']['ratio_hi_clustered']:.3f}", tex_strings=["0.997 to 1.017"])
+    check("per-resident RR, density", "0.995 (0.984 to 1.005)",
+          f"{pm['density']['ratio']:.3f} ({pm['density']['ratio_lo_clustered']:.3f} to {pm['density']['ratio_hi_clustered']:.3f})",
+          tex_strings=["0.995 (0.984 to 1.005)"])
+    check("per-resident RR, county FE", "0.986 (0.973 to 1.000)",
+          f"{pm['density_county_fe']['ratio']:.3f} ({pm['density_county_fe']['ratio_lo_clustered']:.3f} to {pm['density_county_fe']['ratio_hi_clustered']:.3f})",
+          tex_strings=["0.986 (0.973 to 1.000)"])
+    check("per-resident RR, base CI spans 1", True, pm["base"]["ratio_lo_clustered"] < 1 < pm["base"]["ratio_hi_clustered"])
+    check("per-resident RR, estimated dispersion", 0.995, pc["density_estimated_alpha"]["irr_pct_black"], 3)
+    vs = rv["verified_store"]
+    check("verified store found in extract", True, vs["found"])
+    check("verified store tract % Black", 24.5, vs["tract_pct_black"], 1, ["24.5\\% Black"])
+    check("verified store: nearest for tracts", 29, vs["nearest_store_for_tracts"], tex_strings=["nearest store for 29 tracts"])
+    check("verified store: population served", 112600, vs["nearest_store_for_population"], tex_strings=["112{,}600 residents"])
+    check("verified store: Durham and Orange counties", ["063", "135"], vs["nearest_store_for_counties"], tex_strings=["Durham and Orange counties"])
+
+    # ---- social vulnerability (CDC/ATSDR SVI 2022)
+    sv = rv["svi"]
+    check("SVI: every tract matched", 0, sv["tracts_unmatched"], tex_strings=["Every analyzed tract matched an SVI record"])
+    def ci2(v):
+        return f"{v['ratio']:.2f} ({v['lo']:.2f} to {v['hi']:.2f})"
+    c5, pr = sv["count_5km"], sv["per_resident"]
+    check("SVI 5 km count, unadjusted", "0.96 (95\\% CI 0.89 to 1.04)",
+          f"{c5['base']['ratio']:.2f} (95\\% CI {c5['base']['lo']:.2f} to {c5['base']['hi']:.2f})",
+          tex_strings=["0.96 (95\\% CI 0.89 to 1.04)"])
+    check("SVI 5 km count, density", "0.97 (0.93 to 1.02)", ci2(c5["density"]), tex_strings=["0.97 (0.93 to 1.02)"])
+    check("SVI 5 km count, county FE", "0.97 (0.92 to 1.02)", ci2(c5["density_county_fe"]), tex_strings=["0.97\n(0.92 to 1.02)"])
+    check("SVI per resident, unadjusted", "1.04 (0.95 to 1.14)", ci2(pr["base"]), tex_strings=["1.04 (0.95 to\n1.14)"])
+    check("SVI per resident, density", "1.04 (0.96 to 1.14)", ci2(pr["density"]), tex_strings=["1.04 (0.96 to 1.14)"])
+    check("SVI per resident, county FE", "1.03 (0.93 to 1.13)", ci2(pr["density_county_fe"]), tex_strings=["1.03 (0.93 to 1.13)"])
+    for key in ("count_5km", "per_resident"):
+        for name, v in sv[key].items():
+            check(f"SVI {key} {name}: CI spans 1 (text: no association)", True, v["lo"] < 1 < v["hi"])
+    check("SVI vs log density, Spearman", -0.02, sv["spearman_svi_vs_log_density"], 2, ["\\rho = -0.02"])
+    sq = {q["svi_quartile"]: q for q in sv["quartiles"]}
+    check("SVI Q1 median density", 361, sq["Q1"]["median_density"], 0, ["median 361 and 399"])
+    check("SVI Q4 median density", 399, sq["Q4"]["median_density"], 0)
+    check("SVI Q1 and Q4 are the two densest quartiles", True,
+          min(sq["Q1"]["median_density"], sq["Q4"]["median_density"]) > max(sq["Q2"]["median_density"], sq["Q3"]["median_density"]))
+    check("SVI Q1 % no store", 65.5, sq["Q1"]["pct_no_store_5km"], 1, ["(65.5\\% and 64.5\\%)"])
+    check("SVI Q4 % no store", 64.5, sq["Q4"]["pct_no_store_5km"], 1)
+
+    # ---- store type (hair-adhesive retail)
+    st = rv["store_type"]
+    check("adhesive retail store count", 42, st["counts_in_state"]["hair-adhesive retail"], tex_strings=["The 42 hair-adhesive retail stores"])
+    check("national chain count", 63, st["counts_in_state"]["national chain"], tex_strings=["CosmoProf, which carry some adhesives within a general beauty range; 63"])
+    check("not adhesive retail count", 78, st["counts_in_state"]["not adhesive retail"], tex_strings=["Sephora; 78"])
+    mb = st["median_tract_pct_black_by_class"]
+    check("median tract % Black, adhesive", 37.6, mb["hair-adhesive retail"], 1, ["median of 37.6\\%"])
+    check("median tract % Black, chains", 20.0, mb["national chain"], 1, ["against 20.0\\% for national chains"])
+    check("median tract % Black, not adhesive", 12.4, mb["not adhesive retail"], 1, ["12.4\\% for cosmetics"])
+    ad = st["adhesive"]
+    check("adhesive: % tracts none within 5 km", 87.0, ad["pct_no_store_5km"], 1, ["87.0\\% of tracts had none"])
+    check("adhesive: median distance", 23.6, ad["median_nearest_km"], 1, ["median distance 23.6~km"])
+    aq = {q["quartile"]: q for q in ad["quartiles"]}
+    check("adhesive Q4 median km", 13.0, aq["Q4"]["median_nearest_km"], 1, ["13.0~km in the highest"])
+    check("adhesive Q1 median km", 49.7, aq["Q1"]["median_nearest_km"], 1, ["49.7~km in the lowest"])
+    check("adhesive Q4 % none", 74.4, aq["Q4"]["pct_no_store_5km"], 1, ["74.4\\% against 96.8\\%"])
+    check("adhesive Q1 % none", 96.8, aq["Q1"]["pct_no_store_5km"], 1)
+    def p10(t):
+        return f"{t['ratio']**10:.2f} ({t['ratio_lo_clustered']**10:.2f} to {t['ratio_hi_clustered']**10:.2f})"
+    dm = ad["models"]["density"]
+    check("adhesive % Black, 5 km, density", "1.16 (95\\% CI\n1.08 to 1.25)", f"{dm['count_5km']['ratio']**10:.2f} (95\\% CI\n{dm['count_5km']['ratio_lo_clustered']**10:.2f} to {dm['count_5km']['ratio_hi_clustered']**10:.2f})",
+          tex_strings=["1.16 (95\\% CI\n1.08 to 1.25)"])
+    check("adhesive % Black, per resident, density", "1.19 (1.09 to 1.29)", p10(dm["per_resident"]), tex_strings=["1.19 (1.09 to 1.29)"])
+    dd = dm["log_distance_pct_per_10pp"]
+    check("adhesive distance, density", "15.1% closer (9.2 to 20.6)", f"{-dd['est']:.1f}% closer ({-dd['hi']:.1f} to {-dd['lo']:.1f})", tex_strings=["15.1\\% closer (9.2\\% to 20.6\\%)"])
+    fe = ad["models"]["density_county_fe"]
+    check("adhesive % Black within county", "1.03 and 1.08", f"{fe['count_5km']['ratio']**10:.2f} and {fe['per_resident']['ratio']**10:.2f}", tex_strings=["(1.03 and 1.08)"])
+    check("adhesive % Black within county, CIs span 1", True, all(fe[k]["ratio_lo_clustered"] < 1 < fe[k]["ratio_hi_clustered"] for k in ("count_5km", "per_resident")))
+    sv_ = ad["svi"]
+    def c2(v):
+        return f"{v['ratio']:.2f} ({v['lo']:.2f} to {v['hi']:.2f})"
+    check("adhesive SVI per resident, density", "1.34 (1.20 to 1.49)", c2(sv_["density"]["per_resident"]), tex_strings=["1.34 (1.20 to 1.49)"])
+    check("adhesive SVI per resident, county FE", "1.31 (1.19 to 1.44)", c2(sv_["density_county_fe"]["per_resident"]), tex_strings=["1.31 (1.19 to\n1.44)", "1.31 times as many stores per resident"])
+    check("adhesive SVI 5 km, density", 1.11, sv_["density"]["count_5km"]["ratio"], 2, ["by 1.11 in both models"])
+    check("adhesive SVI 5 km, county FE", 1.11, sv_["density_county_fe"]["count_5km"]["ratio"], 2)
+    rb = ad["svi_robustness"]
+    check("theme 1 within county", "1.29 (1.20 to 1.38)", c2(rb["themes"]["RPL_THEME1"]["density_county_fe"]), tex_strings=["1.29, 1.20 to 1.38"])
+    check("theme 3 within county", "1.33 (1.17 to 1.50)", c2(rb["themes"]["RPL_THEME3"]["density_county_fe"]), tex_strings=["1.33, 1.17 to 1.50"])
+    check("every theme positive within county (CI above 1)", True, all(v["density_county_fe"]["lo"] > 1 for v in rb["themes"].values()))
+    check("joint SVI", "1.26 (1.08 to 1.48)", c2(rb["joint"]["svi10"]), tex_strings=["1.26 (1.08 to 1.48)"])
+    check("joint % Black", "1.14 per 10 points (0.99 to\n1.31)", f"{rb['joint']['pct_black_per_10pp']['ratio']:.2f} per 10 points ({rb['joint']['pct_black_per_10pp']['lo']:.2f} to\n{rb['joint']['pct_black_per_10pp']['hi']:.2f})",
+          tex_strings=["1.14 per 10 points (0.99 to\n1.31)"])
+    check("residual Moran, adhesive SVI model", -0.006, rb["residual_moran_I"], 3, ["Moran's~$I = -0.006$"])
+    check("leave-one-county-out range", "1.31 and 1.40", f"{rb['leave_one_county_out']['min']:.2f} and {rb['leave_one_county_out']['max']:.2f}",
+          tex_strings=["between 1.31 and 1.40", "between\n1.31 and 1.40"])
+    ac = st["adhesive_plus_chains"]
+    check("adhesive + chains store count", 105, ac["stores_in_state"], tex_strings=["105 stores combined"])
+    check("adhesive + chains % Black density ratios", "1.06 and 1.01",
+          f"{ac['models']['density']['count_5km']['ratio']**10:.2f} and {ac['models']['density']['per_resident']['ratio']**10:.2f}",
+          tex_strings=["were 1.06 for\nstores within 5~km and 1.01"])
+    check("adhesive + chains SVI per resident, density", "1.14 (1.07 to 1.22)", c2(ac["svi"]["density"]["per_resident"]), tex_strings=["1.14 (1.07 to 1.22)"])
+    check("abstract: adhesive % Black density 1.19", 1.19, dm["per_resident"]["ratio"] ** 10, 2, ["(1.19 per 10 points)"])
+
     # ---- tables in the .tex equal the generated rows
-    for fname, label in (("table1_quartiles_rows.tex", "Table 1"), ("table2_metros_rows.tex", "Table 2")):
+    for fname, label in (("table1_quartiles_rows.tex", "Table 1"), ("table2_metros_rows.tex", "Table 2"),
+                         ("table3_adjusted_models_rows.tex", "Table 3"),
+                         ("table4_store_type_rows.tex", "Table 4")):
         for line in (args.results.parent / "tables" / fname).read_text().strip().split("\n"):
             rows.append((squash(line) in tex, f"{label} row in manuscript matches generated row", squash(line)[:60], "present" if squash(line) in tex else "ABSENT"))
 

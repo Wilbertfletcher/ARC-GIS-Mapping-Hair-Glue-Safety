@@ -11,6 +11,7 @@ Outputs (all under results/):
     tables/table1_quartiles.*     Table 1 as CSV and as LaTeX rows
     tables/table2_metros.*        Table 2 as CSV and as LaTeX rows
     tables/density_quartiles.csv  access by population-density quartile
+    tables/race_within_density.csv  percent-Black quartiles inside density quartiles
     figures/fig1..fig3 *.png      the three figures
     environment.txt               package versions used for this run
 """
@@ -27,6 +28,7 @@ import pandas as pd
 
 import analysis
 import figures
+import revision
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_INPUT = HERE.parent / "outputs" / "streamlit_queries" / "nc_usa"
@@ -44,6 +46,42 @@ def latex_tables(res):
         t2.append(f"{m['metro']} & {m['tracts']} & {m['median_pct_black']} & {m['median_nearest_km']} & "
                   f"{m['pct_no_store_5km']} & {m['mean_stores_5km']:.2f} & {m['moran_I_distance']:.2f} \\\\")
     return "\n".join(t1) + "\n", "\n".join(t2) + "\n"
+
+
+def latex_table3(res):
+    """Table 3: negative-binomial IRRs with county-clustered 95% CIs, three specifications."""
+    nb = res["revision"]["adjusted_models"]["store_count_nb"]
+    specs = ["base", "density", "density_county_fe"]
+    names = {"pct_black": "Percent Black (per point)", "poverty_rate": "Poverty rate (per point)",
+             "inc10k": "Median income (per \\$10{,}000)", "log_density": "Log population density"}
+    def cell(spec, t):
+        v = nb[spec]["terms"].get(t)
+        return "" if v is None else f"{v['ratio']:.3f} ({v['ratio_lo_clustered']:.3f} to {v['ratio_hi_clustered']:.3f})"
+    rows = [f"{names[t]} & " + " & ".join(cell(s, t) for s in specs) + " \\\\" for t in names]
+    rows.append("Residual Moran's $I$ & " + " & ".join(f"{nb[s]['residual_moran_I']:.2f}" for s in specs) + " \\\\")
+    return "\n".join(rows) + "\n"
+
+
+def latex_table4(res):
+    """Table 4: store-type models. Percent Black per 10 points, SVI per 10 percentile points;
+    county-clustered 95% CIs."""
+    st = res["revision"]["store_type"]
+    specs = ["base", "density", "density_county_fe"]
+    def fmt(r, lo, hi):
+        return f"{r:.2f} ({lo:.2f} to {hi:.2f})"
+    rows = []
+    for sub, label in (("adhesive", "Hair-adhesive retail"), ("adhesive_plus_chains", "Adhesive retail + national chains")):
+        rows.append(f"\\multicolumn{{4}}{{l}}{{\\textit{{{label} ({st[sub]['stores_in_state']} stores)}}}} \\\\")
+        for key, out in (("count_5km", "stores within 5 km"), ("per_resident", "stores per resident")):
+            cells = []
+            for sp in specs:
+                t = st[sub]["models"][sp][key]
+                cells.append(fmt(t["ratio"] ** 10, t["ratio_lo_clustered"] ** 10, t["ratio_hi_clustered"] ** 10))
+            rows.append(f"\\quad Percent Black, {out} & " + " & ".join(cells) + " \\\\")
+        for key, out in (("count_5km", "stores within 5 km"), ("per_resident", "stores per resident")):
+            cells = [fmt(st[sub]["svi"][sp][key]["ratio"], st[sub]["svi"][sp][key]["lo"], st[sub]["svi"][sp][key]["hi"]) for sp in specs]
+            rows.append(f"\\quad SVI, {out} & " + " & ".join(cells) + " \\\\")
+    return "\n".join(rows) + "\n"
 
 
 def numbers_sheet(res):
@@ -101,6 +139,88 @@ def numbers_sheet(res):
                  f"{m['pct_no_store_5km']}% none within 5 km, mean stores {m['mean_stores_5km']}, I={m['moran_I_distance']:.2f}; "
                  f"majority-Black tracts nearest {m['nearest_km_majority_black']} km vs other {m['nearest_km_other']} km")
     L.append(f"- Moran's I across metros: {res['metro_moran_range'][0]:.2f} to {res['metro_moran_range'][1]:.2f}")
+    rv = res["revision"]
+    am = rv["adjusted_models"]
+    L += ["", "## Results 3.3 (urban/rural adjustment; county-clustered 95% CI)"]
+    for name, v in am["store_count_nb"].items():
+        t = v["terms"]["pct_black"]
+        extra = ""
+        if "log_density" in v["terms"]:
+            d = v["terms"]["log_density"]
+            extra = f"; IRR per unit log density {d['ratio']:.2f} ({d['ratio_lo_clustered']:.2f} to {d['ratio_hi_clustered']:.2f})"
+        L.append(f"- NB {name}: IRR percent Black {t['ratio']:.3f} ({t['ratio_lo_clustered']:.3f} to "
+                 f"{t['ratio_hi_clustered']:.3f}, clustered p={t['p_county_clustered']:.3f}), per 10 points "
+                 f"{t['ratio_per_10pp']:.2f}{extra}; residual Moran's I {v['residual_moran_I']:.2f}")
+    for name, v in am["log_nearest_km_ols"].items():
+        L.append(f"- OLS log distance {name}: {v['pct_change_per_10pp_black']:.1f}% per 10 points Black "
+                 f"(clustered p={v['terms']['pct_black']['p_county_clustered']:.3f})")
+    L.append(f"- Spearman, percent Black vs log density: {am['spearman_pct_black_vs_log_density']:.2f}; "
+             f"median density by percent-Black quartile: {rv['median_density_by_black_quartile']}")
+    pc = rv["per_capita_models"]
+    L += ["", "## Results 3.3 (stores per resident: stores inside each tract, log population offset)",
+          f"- {pc['stores_matched']} in-state stores in {pc['tracts_with_store']} tracts; "
+          f"{pc['stores_per_10k_residents']:.2f} stores per 10,000 residents"]
+    for name, v in pc["models"].items():
+        t = v["terms"]["pct_black"]
+        L.append(f"- {name}: rate ratio percent Black {t['ratio']:.3f} ({t['ratio_lo_clustered']:.3f} to "
+                 f"{t['ratio_hi_clustered']:.3f}, clustered p={t['p_county_clustered']:.3f})")
+    ea = pc["density_estimated_alpha"]
+    L.append(f"- density model with dispersion estimated (alpha={ea['alpha']:.1f}): rate ratio "
+             f"{ea['irr_pct_black']:.3f}, p={ea['p_pct_black']:.2f}")
+    vs = rv["verified_store"]
+    if vs.get("found"):
+        L += ["", "## Results 3.1 (field verification)",
+              f"- {vs['name']}, {vs['address']}, {vs['city']} (receipt {vs['receipt']}, {vs['purchase_date']}): "
+              f"store_id {vs['store_id']} in the extract, tract {vs['tract_geoid']}; nearest store for "
+              f"{vs['nearest_store_for_tracts']} tracts, population {vs['nearest_store_for_population']:,}, "
+              f"counties {vs['nearest_store_for_counties']}"]
+    sv = rv.get("svi")
+    if sv:
+        L += ["", "## Results 3.3 (CDC/ATSDR SVI 2022, overall percentile rank; ratios per 10 percentile points)",
+              f"- n={sv['n']} tracts, {sv['tracts_unmatched']} unmatched; Spearman SVI vs log density "
+              f"{sv['spearman_svi_vs_log_density']:.2f}, SVI vs percent Black {sv['spearman_svi_vs_pct_black']:.2f}"]
+        for key in ("count_5km", "per_resident"):
+            for name, v in sv[key].items():
+                L.append(f"- {key} {name}: {v['ratio']:.2f} ({v['lo']:.2f} to {v['hi']:.2f}), clustered p={v['p_clustered']:.2f}")
+        for q in sv["quartiles"]:
+            L.append(f"- SVI {q['svi_quartile']} (n={q['tracts']}): median nearest {q['median_nearest_km']} km, "
+                     f"{q['pct_no_store_5km']}% no store within 5 km, median density {q['median_density']:.0f}/km2")
+    st = rv.get("store_type")
+    if st:
+        L += ["", "## Results 3.5 (store type; percent Black per 10 points, SVI per 10 percentile points)",
+              f"- In-state classes: {st['counts_in_state']}; median tract % Black by class: "
+              + ", ".join(f"{k} {v:.1f}" for k, v in st['median_tract_pct_black_by_class'].items())]
+        for sub in ("adhesive", "adhesive_plus_chains"):
+            r = st[sub]
+            L.append(f"- {sub}: {r['stores_in_state']} stores; {r['pct_no_store_5km']:.1f}% of tracts none within 5 km; "
+                     f"median nearest {r['median_nearest_km']:.1f} km")
+            for q in r["quartiles"]:
+                L.append(f"  - % Black {q['quartile']}: median nearest {q['median_nearest_km']} km, {q['pct_no_store_5km']}% none within 5 km")
+            for sp, v in r["models"].items():
+                c, p_, d = v["count_5km"], v["per_resident"], v["log_distance_pct_per_10pp"]
+                L.append(f"  - {sp}: 5 km {c['ratio']**10:.2f} ({c['ratio_lo_clustered']**10:.2f} to {c['ratio_hi_clustered']**10:.2f}); "
+                         f"per resident {p_['ratio']**10:.2f} ({p_['ratio_lo_clustered']**10:.2f} to {p_['ratio_hi_clustered']**10:.2f}); "
+                         f"distance {d['est']:.1f}% ({d['lo']:.1f} to {d['hi']:.1f})")
+            for sp, v in r["svi"].items():
+                L.append(f"  - SVI {sp}: 5 km {v['count_5km']['ratio']:.2f} ({v['count_5km']['lo']:.2f} to {v['count_5km']['hi']:.2f}); "
+                         f"per resident {v['per_resident']['ratio']:.2f} ({v['per_resident']['lo']:.2f} to {v['per_resident']['hi']:.2f})")
+        rb = st["adhesive"]["svi_robustness"]
+        for k, v in rb["themes"].items():
+            L.append(f"  - {k}: with density {v['density']['ratio']:.2f} ({v['density']['lo']:.2f} to {v['density']['hi']:.2f}); "
+                     f"within county {v['density_county_fe']['ratio']:.2f} ({v['density_county_fe']['lo']:.2f} to {v['density_county_fe']['hi']:.2f})")
+        j = rb["joint"]
+        L.append(f"  - joint: SVI {j['svi10']['ratio']:.2f} ({j['svi10']['lo']:.2f} to {j['svi10']['hi']:.2f}), "
+                 f"% Black per 10 {j['pct_black_per_10pp']['ratio']:.2f} ({j['pct_black_per_10pp']['lo']:.2f} to {j['pct_black_per_10pp']['hi']:.2f})")
+        L.append(f"  - residual Moran's I {rb['residual_moran_I']:.3f} (p={rb['residual_moran_p']}); "
+                 f"leave-one-county-out SVI {rb['leave_one_county_out']['min']:.2f} to {rb['leave_one_county_out']['max']:.2f}")
+    L += ["", "## Results 3.2 (Moran's I null benchmark)"]
+    mn = rv["moran_null"]
+    for name, v in mn["null"].items():
+        L.append(f"- {name} ({mn['draws']} draws): I distance {v['I_distance']['mean']:.2f} "
+                 f"({v['I_distance']['lo95']:.2f} to {v['I_distance']['hi95']:.2f}); I count "
+                 f"{v['I_count']['mean']:.2f} ({v['I_count']['lo95']:.2f} to {v['I_count']['hi95']:.2f}); "
+                 f"% no store {v['pct_no_store_5km']['mean']:.1f} ({v['pct_no_store_5km']['lo95']:.1f} to "
+                 f"{v['pct_no_store_5km']['hi95']:.1f})")
     return "\n".join(L) + "\n"
 
 
@@ -117,6 +237,8 @@ def main(argv=None):
     ap.add_argument("--input-dir", type=Path, default=DEFAULT_INPUT,
                     help="folder holding beauty_access_enriched.geojson and beauty_supply_stores.geojson")
     ap.add_argument("--out-dir", type=Path, default=HERE / "results")
+    ap.add_argument("--svi", type=Path, default=HERE.parent / "data" / "raw" / "SVI_2022_NorthCarolina.csv",
+                    help="CDC/ATSDR SVI 2022 North Carolina tract CSV; SVI models are skipped if it is absent")
     ap.add_argument("--permutations", type=int, default=999)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--sync-manuscript", action="store_true",
@@ -129,6 +251,11 @@ def main(argv=None):
 
     print(f"Reading {args.input_dir}")
     res, tracts, strict, mapped = analysis.compute_all(args.input_dir, args.permutations, args.seed)
+    _, _, stores = analysis.load_inputs(args.input_dir)
+    print("Revision analyses (density-adjusted models, Moran null benchmark)")
+    res["revision"] = revision.compute_revision(tracts, stores, strict, args.permutations, args.seed,
+                                                svi_csv=args.svi if args.svi.exists() else None,
+                                                classification_csv=HERE.parent / "data" / "reference" / "store_classification_nc.csv")
     res["inputs"] = {"directory": str(args.input_dir.relative_to(HERE.parent)
                                       if args.input_dir.is_relative_to(HERE.parent) else args.input_dir)}
 
@@ -138,9 +265,13 @@ def main(argv=None):
     pd.DataFrame(res["quartiles"]).to_csv(out / "tables" / "table1_quartiles.csv", index=False)
     pd.DataFrame(res["metros"]).to_csv(out / "tables" / "table2_metros.csv", index=False)
     pd.DataFrame(res["density_quartiles"]).to_csv(out / "tables" / "density_quartiles.csv", index=False)
+    pd.DataFrame(res["revision"]["race_within_density"]).to_csv(out / "tables" / "race_within_density.csv", index=False)
     t1, t2 = latex_tables(res)
     (out / "tables" / "table1_quartiles_rows.tex").write_text(t1)
     (out / "tables" / "table2_metros_rows.tex").write_text(t2)
+    (out / "tables" / "table3_adjusted_models_rows.tex").write_text(latex_table3(res))
+    if res["revision"].get("store_type"):
+        (out / "tables" / "table4_store_type_rows.tex").write_text(latex_table4(res))
     (out / "paper_numbers.md").write_text(numbers_sheet(res))
     (out / "environment.txt").write_text(environment_text())
 

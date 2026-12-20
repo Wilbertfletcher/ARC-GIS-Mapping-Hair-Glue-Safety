@@ -38,12 +38,12 @@ def fig1_choropleth(tracts, mapped_stores, results, out_path):
     ax.set_title("Beauty-supply retail access across North Carolina",
                  fontsize=12, color=INK, loc="left", weight="bold")
     ax.text(0, -0.04,
-            "Dark = far from a store (worse access).  Maroon dots = stores "
+            "Dark = farther from a store.  Maroon dots = stores "
             f"(n={state['stores_mapped_within_8km_of_state']} within or near NC).",
             transform=ax.transAxes, fontsize=8, color=MUTED, va="top")
     ax.text(0, -0.095,
             f"{state['pct_no_store_5km']}% of NC tracts have no store within 5 km; "
-            "access deserts are predominantly rural.",
+            "most of them are rural.",
             transform=ax.transAxes, fontsize=8, color=MUTED, va="top")
     ax.axis("off")
     fig.tight_layout()
@@ -59,7 +59,7 @@ def fig2_quartiles(results, out_path):
         (a1, [q["median_nearest_km"] for q in qs], "Median distance to\nnearest store (km)",
          "Closer where more residents are Black", "{:.1f}", 0.3),
         (a2, [q["pct_no_store_5km"] for q in qs], "% of tracts with no\nstore within 5 km",
-         "Fewer access deserts, too", "{:.0f}%", 1.2),
+         "Fewer tracts with no store nearby", "{:.0f}%", 1.2),
     ]
     for ax, vals, ylabel, title, fmt, pad in panels:
         bars = ax.bar(range(4), vals, color=BLUE, width=0.68, zorder=3)
@@ -71,7 +71,7 @@ def fig2_quartiles(results, out_path):
         for i, v in enumerate(vals):
             ax.text(i, v + pad, fmt.format(v), ha="center", fontsize=8, color=INK)
         ax.grid(axis="y", color="#eeeeee", zorder=0)
-    fig.suptitle(f"Beauty-supply access improves with tract percent-Black "
+    fig.suptitle(f"Unadjusted: stores lie closer to higher percent-Black tracts "
                  f"({results['statewide']['tracts']:,} NC tracts)",
                  fontsize=11, x=0.01, ha="left", weight="bold", color=INK)
     fig.tight_layout(rect=[0, 0, 1, 0.95])

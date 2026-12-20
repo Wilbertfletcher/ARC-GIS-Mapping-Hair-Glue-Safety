@@ -117,32 +117,32 @@
     "dispersion_alpha": 1.0,
     "terms": {
       "Intercept": {
-        "coef": -2.231035378922365,
-        "p": 2.3285812306184494e-70,
-        "irr": 0.1074171550815409,
-        "irr_lo": 0.08394257949805203,
-        "irr_hi": 0.1374564050188566
+        "coef": -2.231035378922364,
+        "p": 2.3285812306185157e-70,
+        "irr": 0.107417155081541,
+        "irr_lo": 0.08394257949805212,
+        "irr_hi": 0.1374564050188567
       },
       "pct_black": {
-        "coef": 0.02078004655327821,
-        "p": 3.5677612263935563e-40,
+        "coef": 0.02078004655327823,
+        "p": 3.5677612263929474e-40,
         "irr": 1.0209974550287073,
         "irr_lo": 1.0178680618357765,
         "irr_hi": 1.0241364694113808
       },
       "poverty_rate": {
         "coef": 0.020904445006963698,
-        "p": 2.6705143400558813e-08,
+        "p": 2.670514340055813e-08,
         "irr": 1.0211244734336125,
         "irr_lo": 1.0136297833390653,
         "irr_hi": 1.0286745786121838
       },
       "inc10k": {
-        "coef": 0.18909748511741792,
-        "p": 1.9406949815659975e-72,
+        "coef": 0.18909748511741797,
+        "p": 1.9406949815658317e-72,
         "irr": 1.2081587242374037,
         "irr_lo": 1.183537094614533,
-        "irr_hi": 1.2332925681778857
+        "irr_hi": 1.233292568177886
       }
     },
     "sensitivity_estimated_alpha": {
@@ -154,7 +154,7 @@
         },
         "poverty_rate": {
           "irr": 1.0237128316749384,
-          "p": 2.4541695887749308e-05
+          "p": 2.4541695887749444e-05
         },
         "inc10k": {
           "irr": 1.2390882031734154,
@@ -166,15 +166,15 @@
       "terms": {
         "pct_black": {
           "irr": 1.0209974550287073,
-          "p": 1.7215464736456834e-05
+          "p": 1.7215464736455066e-05
         },
         "poverty_rate": {
           "irr": 1.0211244734336125,
-          "p": 0.0008102663245493283
+          "p": 0.0008102663245496162
         },
         "inc10k": {
           "irr": 1.2081587242374037,
-          "p": 2.5045624633650793e-06
+          "p": 2.5045624633651563e-06
         }
       }
     }
@@ -265,6 +265,1038 @@
     "seed": 42,
     "weights": "queen contiguity, row standardised",
     "state_buffer_deg": 0.08
+  },
+  "revision": {
+    "adjusted_models": {
+      "store_count_nb": {
+        "base": {
+          "n": 2624,
+          "aic": 6794.5586003491335,
+          "terms": {
+            "pct_black": {
+              "coef": 0.02078004655327823,
+              "p_model": 3.5677612263929474e-40,
+              "p_county_clustered": 1.7215464736455066e-05,
+              "ratio": 1.0209974550287073,
+              "ratio_lo_clustered": 1.0113686589475261,
+              "ratio_hi_clustered": 1.0307179226414835,
+              "ratio_per_10pp": 1.230967524593183
+            },
+            "poverty_rate": {
+              "coef": 0.020904445006963698,
+              "p_model": 2.670514340055813e-08,
+              "p_county_clustered": 0.0008102663245496162,
+              "ratio": 1.0211244734336125,
+              "ratio_lo_clustered": 1.0087090255327449,
+              "ratio_hi_clustered": 1.033692733833107
+            },
+            "inc10k": {
+              "coef": 0.18909748511741797,
+              "p_model": 1.9406949815658317e-72,
+              "p_county_clustered": 2.5045624633651563e-06,
+              "ratio": 1.2081587242374037,
+              "ratio_lo_clustered": 1.1166925178996272,
+              "ratio_hi_clustered": 1.3071167573472986
+            }
+          },
+          "residual_moran_I": 0.7264587783193027,
+          "residual_moran_p": 0.001
+        },
+        "density": {
+          "n": 2624,
+          "aic": 5273.383377194259,
+          "terms": {
+            "pct_black": {
+              "coef": 0.0025204662437256532,
+              "p_model": 0.19122384498424072,
+              "p_county_clustered": 0.4405284813862079,
+              "ratio": 1.0025236452890995,
+              "ratio_lo_clustered": 0.9961232085348968,
+              "ratio_hi_clustered": 1.0089652070670883,
+              "ratio_per_10pp": 1.0255249854909565
+            },
+            "poverty_rate": {
+              "coef": 0.0020884508474096185,
+              "p_model": 0.61196992493732,
+              "p_county_clustered": 0.7664900880518166,
+              "ratio": 1.0020906331798476,
+              "ratio_lo_clustered": 0.988373023402256,
+              "ratio_hi_clustered": 1.0159986293940928
+            },
+            "inc10k": {
+              "coef": 0.050695762404212356,
+              "p_model": 5.682940670897177e-05,
+              "p_county_clustered": 0.11580421180048396,
+              "ratio": 1.0520027857929948,
+              "ratio_lo_clustered": 0.9875914695235992,
+              "ratio_hi_clustered": 1.120615047282743
+            },
+            "log_density": {
+              "coef": 1.2050208856728784,
+              "p_model": 5.169036645719273e-208,
+              "p_county_clustered": 3.864074323222561e-48,
+              "ratio": 3.3368287692537644,
+              "ratio_lo_clustered": 2.837752476681932,
+              "ratio_hi_clustered": 3.923677743852635
+            }
+          },
+          "residual_moran_I": 0.45716038840533635,
+          "residual_moran_p": 0.001,
+          "estimated_alpha": {
+            "alpha": 1.2271320198259719,
+            "terms": {
+              "pct_black": {
+                "irr": 1.002902878571453,
+                "p": 0.17548317495714782
+              },
+              "poverty_rate": {
+                "irr": 1.0021205640735737,
+                "p": 0.6436809744462888
+              },
+              "inc10k": {
+                "irr": 1.0517988552835258,
+                "p": 0.00016448936109249722
+              },
+              "log_density": {
+                "irr": 3.3688349264607456,
+                "p": 6.346779925302003e-177
+              }
+            }
+          }
+        },
+        "density_county_fe": {
+          "n": 2624,
+          "aic": 4934.798583317923,
+          "terms": {
+            "pct_black": {
+              "coef": -0.007371699198668664,
+              "p_model": 0.0019022287896117661,
+              "p_county_clustered": 0.013027421671975127,
+              "ratio": 0.9926554051333145,
+              "ratio_lo_clustered": 0.9868960842978375,
+              "ratio_hi_clustered": 0.9984483361705279,
+              "ratio_per_10pp": 0.9289345525661898
+            },
+            "poverty_rate": {
+              "coef": 0.003937516641780981,
+              "p_model": 0.39053967156079994,
+              "p_county_clustered": 0.6474545367811402,
+              "ratio": 1.003945278845024,
+              "ratio_lo_clustered": 0.9871449128723637,
+              "ratio_hi_clustered": 1.0210315727428907
+            },
+            "inc10k": {
+              "coef": 0.01703185134405919,
+              "p_model": 0.24859930137297392,
+              "p_county_clustered": 0.5668305970056264,
+              "ratio": 1.0171777202868169,
+              "ratio_lo_clustered": 0.9595853236135053,
+              "ratio_hi_clustered": 1.0782266977069928
+            },
+            "log_density": {
+              "coef": 0.9446497201849924,
+              "p_model": 2.9080929212065437e-79,
+              "p_county_clustered": 8.085357495760043e-19,
+              "ratio": 2.571912331812487,
+              "ratio_lo_clustered": 2.0868415298970566,
+              "ratio_hi_clustered": 3.1697342360516694
+            }
+          },
+          "residual_moran_I": 0.38318647981581383,
+          "residual_moran_p": 0.001
+        }
+      },
+      "log_nearest_km_ols": {
+        "base": {
+          "n": 2624,
+          "terms": {
+            "pct_black": {
+              "coef": -0.014051931776883929,
+              "p_model": 1.4373509196058843e-35,
+              "p_county_clustered": 0.00011866909369726465,
+              "ratio": 0.9860463357948923,
+              "ratio_lo_clustered": 0.9790156694625778,
+              "ratio_hi_clustered": 0.9931274918901577,
+              "ratio_per_10pp": 0.868906879428408
+            },
+            "poverty_rate": {
+              "coef": -0.008774472553388618,
+              "p_model": 0.0011649311745528372,
+              "p_county_clustered": 0.0719152183447294,
+              "ratio": 0.9912639107843515,
+              "ratio_lo_clustered": 0.9818364256267864,
+              "ratio_hi_clustered": 1.0007819176154626
+            },
+            "inc10k": {
+              "coef": -0.11740975589570884,
+              "p_model": 4.432126860390137e-45,
+              "p_county_clustered": 6.776186496030365e-18,
+              "ratio": 0.8892207550562079,
+              "ratio_lo_clustered": 0.8657925603080286,
+              "ratio_hi_clustered": 0.9132829126429722
+            }
+          },
+          "pct_change_per_10pp_black": -13.109312057159194
+        },
+        "density": {
+          "n": 2624,
+          "terms": {
+            "pct_black": {
+              "coef": -0.002446431075481116,
+              "p_model": 0.006304594246681272,
+              "p_county_clustered": 0.32507775295567154,
+              "ratio": 0.9975565589981891,
+              "ratio_lo_clustered": 0.99270778446526,
+              "ratio_hi_clustered": 1.0024290168494512,
+              "ratio_per_10pp": 0.9758325150228369
+            },
+            "poverty_rate": {
+              "coef": -0.00039364840339347284,
+              "p_model": 0.8498556621274164,
+              "p_county_clustered": 0.9008684253144638,
+              "ratio": 0.9996064290659737,
+              "ratio_lo_clustered": 0.9934341230737798,
+              "ratio_hi_clustered": 1.0058170842152747
+            },
+            "inc10k": {
+              "coef": -0.023904475470750575,
+              "p_model": 0.0003233479289992216,
+              "p_county_clustered": 0.060753067805477186,
+              "ratio": 0.9763789734451609,
+              "ratio_lo_clustered": 0.9522874757939704,
+              "ratio_hi_clustered": 1.0010799511891073
+            },
+            "log_density": {
+              "coef": -0.46718440806158557,
+              "p_model": 2.2930972715855577e-304,
+              "p_county_clustered": 1.124893242876441e-50,
+              "ratio": 0.626764499328349,
+              "ratio_lo_clustered": 0.5895803338920338,
+              "ratio_hi_clustered": 0.6662938280608476
+            }
+          },
+          "pct_change_per_10pp_black": -2.4167484977163145
+        },
+        "density_county_fe": {
+          "n": 2624,
+          "terms": {
+            "pct_black": {
+              "coef": 0.0015343867118874082,
+              "p_model": 0.08513657025726612,
+              "p_county_clustered": 0.3850728701588083,
+              "ratio": 1.001535564485488,
+              "ratio_lo_clustered": 0.9980739063973543,
+              "ratio_hi_clustered": 1.005009228775409,
+              "ratio_per_10pp": 1.0154621886432764
+            },
+            "poverty_rate": {
+              "coef": -0.00040263633031370613,
+              "p_model": 0.8066538297360406,
+              "p_county_clustered": 0.8739572451723832,
+              "ratio": 0.9995974447168157,
+              "ratio_lo_clustered": 0.9946371196132637,
+              "ratio_hi_clustered": 1.0045825073096968
+            },
+            "inc10k": {
+              "coef": 0.012713157475391902,
+              "p_model": 0.02455685854455874,
+              "p_county_clustered": 0.2685501089098331,
+              "ratio": 1.0127943132124482,
+              "ratio_lo_clustered": 0.9902401657630077,
+              "ratio_hi_clustered": 1.0358621638873877
+            },
+            "log_density": {
+              "coef": -0.34846026381689177,
+              "p_model": 5.903877722899023e-153,
+              "p_county_clustered": 1.7536606877229068e-29,
+              "ratio": 0.7057739592300166,
+              "ratio_lo_clustered": 0.6642898315674541,
+              "ratio_hi_clustered": 0.7498487224346935
+            }
+          },
+          "pct_change_per_10pp_black": 1.546218864327642
+        }
+      },
+      "spearman_pct_black_vs_log_density": 0.27811292513547253
+    },
+    "race_within_density": [
+      {
+        "density_quartile": "D1 lowest",
+        "black_quartile": "Q1",
+        "tracts": 234,
+        "median_nearest_km": 22.4,
+        "pct_no_store_5km": 99.6
+      },
+      {
+        "density_quartile": "D1 lowest",
+        "black_quartile": "Q2",
+        "tracts": 138,
+        "median_nearest_km": 21.0,
+        "pct_no_store_5km": 99.3
+      },
+      {
+        "density_quartile": "D1 lowest",
+        "black_quartile": "Q3",
+        "tracts": 164,
+        "median_nearest_km": 21.9,
+        "pct_no_store_5km": 98.8
+      },
+      {
+        "density_quartile": "D1 lowest",
+        "black_quartile": "Q4",
+        "tracts": 120,
+        "median_nearest_km": 28.8,
+        "pct_no_store_5km": 96.7
+      },
+      {
+        "density_quartile": "D2",
+        "black_quartile": "Q1",
+        "tracts": 219,
+        "median_nearest_km": 13.9,
+        "pct_no_store_5km": 94.1
+      },
+      {
+        "density_quartile": "D2",
+        "black_quartile": "Q2",
+        "tracts": 203,
+        "median_nearest_km": 12.8,
+        "pct_no_store_5km": 90.1
+      },
+      {
+        "density_quartile": "D2",
+        "black_quartile": "Q3",
+        "tracts": 146,
+        "median_nearest_km": 10.4,
+        "pct_no_store_5km": 81.5
+      },
+      {
+        "density_quartile": "D2",
+        "black_quartile": "Q4",
+        "tracts": 88,
+        "median_nearest_km": 11.2,
+        "pct_no_store_5km": 79.5
+      },
+      {
+        "density_quartile": "D3",
+        "black_quartile": "Q1",
+        "tracts": 132,
+        "median_nearest_km": 7.1,
+        "pct_no_store_5km": 65.9
+      },
+      {
+        "density_quartile": "D3",
+        "black_quartile": "Q2",
+        "tracts": 165,
+        "median_nearest_km": 6.8,
+        "pct_no_store_5km": 64.8
+      },
+      {
+        "density_quartile": "D3",
+        "black_quartile": "Q3",
+        "tracts": 185,
+        "median_nearest_km": 6.0,
+        "pct_no_store_5km": 56.8
+      },
+      {
+        "density_quartile": "D3",
+        "black_quartile": "Q4",
+        "tracts": 174,
+        "median_nearest_km": 5.2,
+        "pct_no_store_5km": 51.1
+      },
+      {
+        "density_quartile": "D4 highest",
+        "black_quartile": "Q1",
+        "tracts": 71,
+        "median_nearest_km": 2.9,
+        "pct_no_store_5km": 15.5
+      },
+      {
+        "density_quartile": "D4 highest",
+        "black_quartile": "Q2",
+        "tracts": 150,
+        "median_nearest_km": 3.0,
+        "pct_no_store_5km": 22.0
+      },
+      {
+        "density_quartile": "D4 highest",
+        "black_quartile": "Q3",
+        "tracts": 161,
+        "median_nearest_km": 2.9,
+        "pct_no_store_5km": 21.7
+      },
+      {
+        "density_quartile": "D4 highest",
+        "black_quartile": "Q4",
+        "tracts": 274,
+        "median_nearest_km": 3.5,
+        "pct_no_store_5km": 28.8
+      }
+    ],
+    "median_density_by_black_quartile": {
+      "Q1": 108.0,
+      "Q2": 246.0,
+      "Q3": 313.0,
+      "Q4": 634.0
+    },
+    "moran_null": {
+      "draws": 200,
+      "seed": 42,
+      "stores_randomised": 183,
+      "observed_recomputed": {
+        "I_distance": 0.9204172808616918,
+        "I_count": 0.8311608836724488,
+        "pct_no_store_5km": 67.34616836542091
+      },
+      "null": {
+        "uniform": {
+          "I_distance": {
+            "mean": 0.8005640266452971,
+            "lo95": 0.7460771327227805,
+            "hi95": 0.8663893761354661,
+            "share_ge_observed": 0.0
+          },
+          "I_count": {
+            "mean": 0.41104959299057625,
+            "lo95": 0.3233465050869244,
+            "hi95": 0.5118477679068738,
+            "share_ge_observed": 0.0
+          },
+          "pct_no_store_5km": {
+            "mean": 89.28973197432994,
+            "lo95": 85.91732729331822,
+            "hi95": 92.2631181577954,
+            "share_ge_observed": 1.0
+          }
+        },
+        "population_weighted": {
+          "I_distance": {
+            "mean": 0.8836459642283225,
+            "lo95": 0.8448656103150999,
+            "hi95": 0.9342076562564774,
+            "share_ge_observed": 0.05
+          },
+          "I_count": {
+            "mean": 0.7365794731550566,
+            "lo95": 0.674925554164838,
+            "hi95": 0.8016298220987271,
+            "share_ge_observed": 0.0
+          },
+          "pct_no_store_5km": {
+            "mean": 66.27519818799547,
+            "lo95": 63.3446583616459,
+            "hi95": 69.08644771611928,
+            "share_ge_observed": 0.245
+          }
+        }
+      }
+    },
+    "per_capita_models": {
+      "n": 2624,
+      "stores_matched": 183,
+      "tracts_with_store": 127,
+      "stores_per_10k_residents": 0.17576095127589483,
+      "models": {
+        "base": {
+          "terms": {
+            "pct_black": {
+              "coef": 0.006923418425898267,
+              "p_model": 0.09748708689718756,
+              "p_county_clustered": 0.18823055940152023,
+              "ratio": 1.006947440693986,
+              "ratio_lo_clustered": 0.9966165510798797,
+              "ratio_hi_clustered": 1.0173854199205445,
+              "ratio_per_10pp": 1.0716871520253217
+            },
+            "poverty_rate": {
+              "coef": 0.009717584362599146,
+              "p_model": 0.3332653113873,
+              "p_county_clustered": 0.457211932228869,
+              "ratio": 1.0097649533987223,
+              "ratio_lo_clustered": 0.9842246330252111,
+              "ratio_hi_clustered": 1.0359680370712747
+            },
+            "inc10k": {
+              "coef": 0.03753444624742291,
+              "p_model": 0.19966526285520725,
+              "p_county_clustered": 0.4978615186958901,
+              "ratio": 1.0382477602051032,
+              "ratio_lo_clustered": 0.9314685104436441,
+              "ratio_hi_clustered": 1.157267690195451
+            }
+          }
+        },
+        "density": {
+          "terms": {
+            "pct_black": {
+              "coef": -0.005504643455727064,
+              "p_model": 0.23088905631207046,
+              "p_county_clustered": 0.2953720158617813,
+              "ratio": 0.9945104793328164,
+              "ratio_lo_clustered": 0.9843093552540062,
+              "ratio_hi_clustered": 1.0048173251869161,
+              "ratio_per_10pp": 0.9464411993550501
+            },
+            "poverty_rate": {
+              "coef": -0.0005236755519706145,
+              "p_model": 0.9572429080140408,
+              "p_county_clustered": 0.9691265084858448,
+              "ratio": 0.9994764615421392,
+              "ratio_lo_clustered": 0.9733197545483024,
+              "ratio_hi_clustered": 1.026336096137686
+            },
+            "inc10k": {
+              "coef": -0.042827867249819386,
+              "p_model": 0.19338572778001728,
+              "p_county_clustered": 0.4951303715462366,
+              "ratio": 0.9580762921811523,
+              "ratio_lo_clustered": 0.8471498830730748,
+              "ratio_hi_clustered": 1.083527484309888
+            },
+            "log_density": {
+              "coef": 0.5365395485146986,
+              "p_model": 1.6578323855350536e-13,
+              "p_county_clustered": 9.511665411378447e-16,
+              "ratio": 1.7100789662034592,
+              "ratio_lo_clustered": 1.500247056231081,
+              "ratio_hi_clustered": 1.9492589960470184
+            }
+          }
+        },
+        "density_county_fe": {
+          "terms": {
+            "pct_black": {
+              "coef": -0.0136249729743846,
+              "p_model": 0.01839130946485817,
+              "p_county_clustered": 0.04672253080330293,
+              "ratio": 0.9864674268455007,
+              "ratio_lo_clustered": 0.9733102886461564,
+              "ratio_hi_clustered": 0.9998024222889489,
+              "ratio_per_10pp": 0.8726246849368159
+            },
+            "poverty_rate": {
+              "coef": -0.003358111433458072,
+              "p_model": 0.7523697253645862,
+              "p_county_clustered": 0.8175543593818919,
+              "ratio": 0.9966475207165154,
+              "ratio_lo_clustered": 0.9686143456703238,
+              "ratio_hi_clustered": 1.025492018562832
+            },
+            "inc10k": {
+              "coef": -0.06669947609064392,
+              "p_model": 0.07959942767057612,
+              "p_county_clustered": 0.3908385017996878,
+              "ratio": 0.9354762920898237,
+              "ratio_lo_clustered": 0.8032844246276849,
+              "ratio_hi_clustered": 1.089422209907448
+            },
+            "log_density": {
+              "coef": 0.5042366175782994,
+              "p_model": 5.63932675805426e-07,
+              "p_county_clustered": 0.00010048519751349278,
+              "ratio": 1.6557210895250978,
+              "ratio_lo_clustered": 1.2842059105648924,
+              "ratio_hi_clustered": 2.1347139923163043
+            }
+          }
+        }
+      },
+      "density_estimated_alpha": {
+        "alpha": 9.65891502609166,
+        "irr_pct_black": 0.9952989644511202,
+        "p_pct_black": 0.4682314815902021
+      }
+    },
+    "verified_store": {
+      "found": true,
+      "name": "Beauty World",
+      "address": "1418 Avondale Drive",
+      "city": "Durham",
+      "receipt": "47517",
+      "purchase_date": "2026-08-04",
+      "sentinel_products": 7,
+      "store_id": 306,
+      "tract_geoid": "37063000200",
+      "tract_pct_black": 24.548950014788524,
+      "nearest_store_for_tracts": 29,
+      "nearest_store_for_population": 112600,
+      "nearest_store_for_counties": [
+        "063",
+        "135"
+      ]
+    },
+    "svi": {
+      "n": 2624,
+      "tracts_unmatched": 0,
+      "spearman_svi_vs_log_density": -0.022310016986702097,
+      "spearman_svi_vs_pct_black": 0.5524331274297412,
+      "count_5km": {
+        "base": {
+          "ratio": 0.9603033616885982,
+          "lo": 0.8905518827137562,
+          "hi": 1.0355180471465393,
+          "p_clustered": 0.29242672995404484
+        },
+        "density": {
+          "ratio": 0.9741953013063225,
+          "lo": 0.9266251420015946,
+          "hi": 1.024207570104636,
+          "p_clustered": 0.3060609707879991
+        },
+        "density_county_fe": {
+          "ratio": 0.9689696791734441,
+          "lo": 0.9228891455345946,
+          "hi": 1.0173510477399936,
+          "p_clustered": 0.2048007122973795
+        }
+      },
+      "per_resident": {
+        "base": {
+          "ratio": 1.0445213773384152,
+          "lo": 0.95296924869796,
+          "hi": 1.1448689548037414,
+          "p_clustered": 0.35201332749876524
+        },
+        "density": {
+          "ratio": 1.0434990192014066,
+          "lo": 0.9582090869711332,
+          "hi": 1.136380585281489,
+          "p_clustered": 0.32771810257970624
+        },
+        "density_county_fe": {
+          "ratio": 1.0266384574572847,
+          "lo": 0.9322025228226435,
+          "hi": 1.1306411391581266,
+          "p_clustered": 0.5933502670341138
+        }
+      },
+      "quartiles": [
+        {
+          "svi_quartile": "Q1",
+          "tracts": 656,
+          "median_nearest_km": 8.0,
+          "pct_no_store_5km": 65.5,
+          "median_density": 361.0
+        },
+        {
+          "svi_quartile": "Q2",
+          "tracts": 656,
+          "median_nearest_km": 10.1,
+          "pct_no_store_5km": 69.2,
+          "median_density": 197.0
+        },
+        {
+          "svi_quartile": "Q3",
+          "tracts": 656,
+          "median_nearest_km": 11.9,
+          "pct_no_store_5km": 70.9,
+          "median_density": 150.0
+        },
+        {
+          "svi_quartile": "Q4",
+          "tracts": 656,
+          "median_nearest_km": 8.2,
+          "pct_no_store_5km": 64.5,
+          "median_density": 399.0
+        }
+      ]
+    },
+    "store_type": {
+      "counts_in_state": {
+        "not adhesive retail": 78,
+        "national chain": 63,
+        "hair-adhesive retail": 42
+      },
+      "median_tract_pct_black_by_class": {
+        "hair-adhesive retail": 37.64350454232688,
+        "national chain": 20.020149683362117,
+        "not adhesive retail": 12.436440677966102
+      },
+      "adhesive": {
+        "stores_in_state": 42,
+        "n": 2624,
+        "pct_no_store_5km": 87.0045731707317,
+        "median_nearest_km": 23.625567025775034,
+        "quartiles": [
+          {
+            "quartile": "Q1",
+            "median_nearest_km": 49.7,
+            "pct_no_store_5km": 96.8
+          },
+          {
+            "quartile": "Q2",
+            "median_nearest_km": 21.3,
+            "pct_no_store_5km": 90.9
+          },
+          {
+            "quartile": "Q3",
+            "median_nearest_km": 20.4,
+            "pct_no_store_5km": 86.0
+          },
+          {
+            "quartile": "Q4",
+            "median_nearest_km": 13.0,
+            "pct_no_store_5km": 74.4
+          }
+        ],
+        "models": {
+          "base": {
+            "count_5km": {
+              "coef": 0.030249237853055794,
+              "p_model": 7.884706390494724e-36,
+              "p_county_clustered": 1.4010367532597247e-14,
+              "ratio": 1.0307113942375543,
+              "ratio_lo_clustered": 1.0228019125410983,
+              "ratio_hi_clustered": 1.038682041150793,
+              "ratio_per_10pp": 1.353227362800876
+            },
+            "per_resident": {
+              "coef": 0.02626054885051489,
+              "p_model": 0.0003189269726338349,
+              "p_county_clustered": 1.1174097330673625e-09,
+              "ratio": 1.0266083952677676,
+              "ratio_lo_clustered": 1.0179709139470652,
+              "ratio_hi_clustered": 1.0353191656014895,
+              "ratio_per_10pp": 1.3003136290748702
+            },
+            "log_distance_pct_per_10pp": {
+              "est": -21.569519671927363,
+              "lo": -28.131667457263234,
+              "hi": -14.408195837377026,
+              "p_county_clustered": 5.042188795848661e-08
+            }
+          },
+          "density": {
+            "count_5km": {
+              "coef": 0.014766425368779205,
+              "p_model": 8.82139048065868e-08,
+              "p_county_clustered": 8.708557044729339e-05,
+              "ratio": 1.014875987644665,
+              "ratio_lo_clustered": 1.00741828138687,
+              "ratio_hi_clustered": 1.0223889017378296,
+              "ratio_per_10pp": 1.1591236595301344
+            },
+            "per_resident": {
+              "coef": 0.016984913459696743,
+              "p_model": 0.029669991699195625,
+              "p_county_clustered": 9.671439710859008e-05,
+              "ratio": 1.0171299772370936,
+              "ratio_lo_clustered": 1.0084819646746817,
+              "ratio_hi_clustered": 1.025852148905865,
+              "ratio_per_10pp": 1.1851260433145647
+            },
+            "log_distance_pct_per_10pp": {
+              "est": -15.105061888880844,
+              "lo": -20.62798832109013,
+              "hi": -9.197834797907966,
+              "p_county_clustered": 1.8309010705116888e-06
+            }
+          },
+          "density_county_fe": {
+            "count_5km": {
+              "coef": 0.0026817296934817576,
+              "p_model": 0.45833261366623934,
+              "p_county_clustered": 0.5117234549954789,
+              "ratio": 1.0026853287470667,
+              "ratio_lo_clustered": 0.9946854748210766,
+              "ratio_hi_clustered": 1.0107495222703036,
+              "ratio_per_10pp": 1.0271801166627899
+            },
+            "per_resident": {
+              "coef": 0.007475146344955014,
+              "p_model": 0.46120354254768625,
+              "p_county_clustered": 0.23018591568299795,
+              "ratio": 1.0075031549974909,
+              "ratio_lo_clustered": 0.9952759384627627,
+              "ratio_hi_clustered": 1.019880585978695,
+              "ratio_per_10pp": 1.077616290563905
+            },
+            "log_distance_pct_per_10pp": {
+              "est": -2.2248778638438993,
+              "lo": -5.8193013592198195,
+              "hi": 1.5067274580694345,
+              "p_county_clustered": 0.23903787055562709
+            }
+          }
+        },
+        "svi": {
+          "base": {
+            "count_5km": {
+              "ratio": 1.122814621858277,
+              "lo": 1.0422757966864635,
+              "hi": 1.2095768500685928,
+              "p_clustered": 0.0022861767042092265
+            },
+            "per_resident": {
+              "ratio": 1.37985386878944,
+              "lo": 1.208664752067686,
+              "hi": 1.575289339708121,
+              "p_clustered": 1.8966057856052987e-06
+            }
+          },
+          "density": {
+            "count_5km": {
+              "ratio": 1.114699009590898,
+              "lo": 1.0735502236760355,
+              "hi": 1.1574250133619213,
+              "p_clustered": 1.5301658666184578e-08
+            },
+            "per_resident": {
+              "ratio": 1.3373467700573314,
+              "lo": 1.2016947141108734,
+              "hi": 1.488311767024851,
+              "p_clustered": 9.990454596084151e-08
+            }
+          },
+          "density_county_fe": {
+            "count_5km": {
+              "ratio": 1.110327196891544,
+              "lo": 1.0550955834206812,
+              "hi": 1.1684500471133983,
+              "p_clustered": 5.817133180091343e-05
+            },
+            "per_resident": {
+              "ratio": 1.3068631328551787,
+              "lo": 1.1900647534463753,
+              "hi": 1.4351246376048652,
+              "p_clustered": 2.1092555947941272e-08
+            }
+          }
+        },
+        "svi_robustness": {
+          "themes": {
+            "RPL_THEME1": {
+              "density": {
+                "ratio": 1.289064582977174,
+                "lo": 1.1824760498222664,
+                "hi": 1.4052610193127189,
+                "p_clustered": 8.102981691841338e-09
+              },
+              "density_county_fe": {
+                "ratio": 1.2864929975893706,
+                "lo": 1.196094981053184,
+                "hi": 1.3837230814137933,
+                "p_clustered": 1.2273934778600615e-11
+              }
+            },
+            "RPL_THEME2": {
+              "density": {
+                "ratio": 1.208061426499806,
+                "lo": 1.0832943251997098,
+                "hi": 1.34719842636275,
+                "p_clustered": 0.0006776764100983016
+              },
+              "density_county_fe": {
+                "ratio": 1.1601092841793672,
+                "lo": 1.0337433083927416,
+                "hi": 1.3019223827738138,
+                "p_clustered": 0.011604124444010922
+              }
+            },
+            "RPL_THEME3": {
+              "density": {
+                "ratio": 1.3825024534060393,
+                "lo": 1.2739003883080888,
+                "hi": 1.5003630199157085,
+                "p_clustered": 8.523338242192624e-15
+              },
+              "density_county_fe": {
+                "ratio": 1.3264309257772282,
+                "lo": 1.1737850449934442,
+                "hi": 1.4989277707725959,
+                "p_clustered": 5.934073440419789e-06
+              }
+            },
+            "RPL_THEME4": {
+              "density": {
+                "ratio": 1.2466101475529952,
+                "lo": 1.1266981839943075,
+                "hi": 1.379284072752133,
+                "p_clustered": 1.9393909041935905e-05
+              },
+              "density_county_fe": {
+                "ratio": 1.22115601981469,
+                "lo": 1.1165471437050485,
+                "hi": 1.3355656616354952,
+                "p_clustered": 1.2277495527968125e-05
+              }
+            }
+          },
+          "joint": {
+            "svi10": {
+              "ratio": 1.2605524368988337,
+              "lo": 1.0765838016466005,
+              "hi": 1.4759579734910322,
+              "p_clustered": 0.004017791911846247
+            },
+            "pct_black_per_10pp": {
+              "ratio": 1.137533292935561,
+              "lo": 0.9890815920986538,
+              "hi": 1.308266176293124,
+              "p_clustered": 0.07090376879073082
+            }
+          },
+          "residual_moran_I": -0.005865827598529983,
+          "residual_moran_p": 0.349,
+          "leave_one_county_out": {
+            "min": 1.3117098046598235,
+            "max": 1.4006490732306773
+          }
+        }
+      },
+      "adhesive_plus_chains": {
+        "stores_in_state": 105,
+        "n": 2624,
+        "pct_no_store_5km": 72.63719512195121,
+        "median_nearest_km": 10.913463811005528,
+        "quartiles": [
+          {
+            "quartile": "Q1",
+            "median_nearest_km": 16.4,
+            "pct_no_store_5km": 86.1
+          },
+          {
+            "quartile": "Q2",
+            "median_nearest_km": 10.3,
+            "pct_no_store_5km": 76.5
+          },
+          {
+            "quartile": "Q3",
+            "median_nearest_km": 10.2,
+            "pct_no_store_5km": 68.9
+          },
+          {
+            "quartile": "Q4",
+            "median_nearest_km": 6.2,
+            "pct_no_store_5km": 59.0
+          }
+        ],
+        "models": {
+          "base": {
+            "count_5km": {
+              "coef": 0.02272886225472459,
+              "p_model": 2.3237794747642435e-35,
+              "p_county_clustered": 8.560176922461231e-09,
+              "ratio": 1.0229891309745358,
+              "ratio_lo_clustered": 1.0151038279585949,
+              "ratio_hi_clustered": 1.0309356868416044,
+              "ratio_per_10pp": 1.2551920924036837
+            },
+            "per_resident": {
+              "coef": 0.010741405676947775,
+              "p_model": 0.03344232330934283,
+              "p_county_clustered": 0.022703350660075016,
+              "ratio": 1.0107993016840533,
+              "ratio_lo_clustered": 1.0015023379579673,
+              "ratio_hi_clustered": 1.0201825692870734,
+              "ratio_per_10pp": 1.1133951678569434
+            },
+            "log_distance_pct_per_10pp": {
+              "est": -12.954386933615126,
+              "lo": -18.913099891987873,
+              "hi": -6.557794859466782,
+              "p_county_clustered": 0.00012572133992113895
+            }
+          },
+          "density": {
+            "count_5km": {
+              "coef": 0.005915442496900491,
+              "p_model": 0.006319839827894159,
+              "p_county_clustered": 0.04892576964592408,
+              "ratio": 1.0059329732772617,
+              "ratio_lo_clustered": 1.0000278587652183,
+              "ratio_hi_clustered": 1.0118729571952871,
+              "ratio_per_10pp": 1.0609390635726739
+            },
+            "per_resident": {
+              "coef": 0.00055718459423338,
+              "p_model": 0.9192879833724994,
+              "p_county_clustered": 0.9066955106232591,
+              "ratio": 1.0005573398504035,
+              "ratio_lo_clustered": 0.9912781175105514,
+              "ratio_hi_clustered": 1.0099234237538384,
+              "ratio_per_10pp": 1.0055873975462337
+            },
+            "log_distance_pct_per_10pp": {
+              "est": -2.9274908385621634,
+              "lo": -7.625102935301165,
+              "hi": 2.0090125599552033,
+              "p_county_clustered": 0.2403907833525728
+            }
+          },
+          "density_county_fe": {
+            "count_5km": {
+              "coef": 0.00017375246296926156,
+              "p_model": 0.9483422115427987,
+              "p_county_clustered": 0.9456893100153712,
+              "ratio": 1.0001737675588027,
+              "ratio_lo_clustered": 0.9951862048073958,
+              "ratio_hi_clustered": 1.005186326418555,
+              "ratio_per_10pp": 1.001739035000254
+            },
+            "per_resident": {
+              "coef": -0.002647463280456532,
+              "p_model": 0.7100944679758888,
+              "p_county_clustered": 0.6591553931222025,
+              "ratio": 0.9973560381597943,
+              "ratio_lo_clustered": 0.985691722516744,
+              "ratio_hi_clustered": 1.0091583850516752,
+              "ratio_per_10pp": 0.9738727479425223
+            },
+            "log_distance_pct_per_10pp": {
+              "est": -1.033831419545872,
+              "lo": -4.147976010292398,
+              "hi": 2.1814888806787947,
+              "p_county_clustered": 0.5240896842315397
+            }
+          }
+        },
+        "svi": {
+          "base": {
+            "count_5km": {
+              "ratio": 1.0419126631684128,
+              "lo": 0.9956324245599801,
+              "hi": 1.0903441580365039,
+              "p_clustered": 0.07653658716532724
+            },
+            "per_resident": {
+              "ratio": 1.154248992103102,
+              "lo": 1.0710711481925104,
+              "hi": 1.2438863076643776,
+              "p_clustered": 0.00017042566072307647
+            }
+          },
+          "density": {
+            "count_5km": {
+              "ratio": 1.0430121832933106,
+              "lo": 1.0058681190055112,
+              "hi": 1.081527880189548,
+              "p_clustered": 0.02283342693717323
+            },
+            "per_resident": {
+              "ratio": 1.1436167675635682,
+              "lo": 1.0734000029544215,
+              "hi": 1.2184267816776577,
+              "p_clustered": 3.31201207474006e-05
+            }
+          },
+          "density_county_fe": {
+            "count_5km": {
+              "ratio": 1.0258755771276182,
+              "lo": 0.974340052679118,
+              "hi": 1.0801369571671708,
+              "p_clustered": 0.33132143229699595
+            },
+            "per_resident": {
+              "ratio": 1.1257466984430002,
+              "lo": 1.061752898767118,
+              "hi": 1.1935975221041357,
+              "p_clustered": 7.288218664812146e-05
+            }
+          }
+        }
+      }
+    }
   },
   "inputs": {
     "directory": "outputs/streamlit_queries/nc_usa"
